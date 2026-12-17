@@ -14,3 +14,4 @@ export {
   LogoPlaceholder,
 } from './components/Placeholder';
 export { Ornament, PrototypeBanner } from './components/Decor';
+export { Icon, type IconName } from './components/Icon';

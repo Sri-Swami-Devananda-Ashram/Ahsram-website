@@ -1,142 +1,306 @@
 import { useI18n } from '@ashram/i18n';
-import { Card, PlaceholderBadge, PlaceholderNotice } from '@ashram/ui';
-import { Link, useLoaderData } from 'react-router';
-import { Icon, type IconName } from '../components/Icon';
+import type { ContentStatus } from '@ashram/types';
+import { Card, Icon, PlaceholderBadge, PlaceholderNotice, cn, type IconName } from '@ashram/ui';
+import type { ReactNode } from 'react';
+import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
+import { PUBLIC_SITE_URL } from '../config/nav';
 import { data } from '../lib/data';
+import type { AdminUser } from '@ashram/types';
 
 export async function loader() {
-  const [events, schedule, announcements, enquiries, donations] = await Promise.all([
+  const [events, schedule, announcements, albums, pages, messages] = await Promise.all([
     data.content.listEvents(),
     data.content.listSchedule(),
     data.content.listAnnouncements(),
+    data.gallery.listAlbums(),
+    data.content.listSitePages(),
     data.enquiries.list(),
-    data.donations.list(),
   ]);
-  return { events, schedule, announcements, enquiries, donations };
+  return { events, schedule, announcements, albums, pages, messages };
 }
 
-interface Stat {
-  label: string;
-  value: number;
-  hint: string;
-  icon: IconName;
-  to: string;
+const statusStyle: Record<ContentStatus, { label: string; className: string }> = {
+  placeholder: {
+    label: 'Placeholder',
+    className: 'border-accent-400 bg-accent-50 text-accent-800 border-dashed',
+  },
+  awaiting_review: {
+    label: 'Awaiting review',
+    className: 'border-primary-200 bg-primary-50 text-primary-800',
+  },
+  published: { label: 'Published', className: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
+};
+
+function Panel({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={cn('min-w-0 p-5 sm:p-6', className)}>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-xl sm:text-2xl">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+function PanelLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="text-primary-700 hover:text-primary-800 inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap"
+    >
+      {children}
+      <Icon name="arrowRight" className="size-4" />
+    </Link>
+  );
 }
 
 export function DashboardPage() {
   const { t } = useI18n();
-  const { events, schedule, announcements, enquiries, donations } = useLoaderData<typeof loader>();
+  const { user } = useRouteLoaderData('admin') as { user: AdminUser };
+  const { events, schedule, announcements, albums, pages, messages } =
+    useLoaderData<typeof loader>();
 
-  const stats: Stat[] = [
+  const newMessages = messages.filter((msg) => !msg.handled);
+  const publishedPages = pages.filter((p) => p.contentStatus === 'published').length;
+  const today = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const stats: { label: string; value: number; hint: string; icon: IconName; to: string }[] = [
     {
-      label: 'Events',
-      value: events.length,
-      hint: `${events.filter((e) => e.status === 'published').length} published`,
+      label: 'Upcoming events',
+      value: events.filter((e) => e.status === 'published').length,
+      hint: `${events.filter((e) => e.status === 'draft').length} draft`,
       icon: 'calendar',
       to: '/events',
     },
     {
-      label: 'Schedule entries',
+      label: 'Daily programmes',
       value: schedule.length,
-      hint: 'Daily programme',
+      hint: 'In the timetable',
       icon: 'clock',
-      to: '/schedule',
+      to: '/events',
     },
     {
-      label: 'Announcements',
-      value: announcements.length,
-      hint: 'Active notices',
-      icon: 'megaphone',
-      to: '/announcements',
+      label: 'Gallery albums',
+      value: albums.length,
+      hint: `${albums.filter((a) => a.status === 'published').length} published`,
+      icon: 'image',
+      to: '/gallery',
     },
     {
-      label: 'Open enquiries',
-      value: enquiries.filter((e) => !e.handled).length,
+      label: 'New messages',
+      value: newMessages.length,
       hint: 'Awaiting reply',
-      icon: 'mail',
-      to: '/enquiries',
+      icon: 'inbox',
+      to: '/messages',
     },
-    {
-      label: 'Donations',
-      value: donations.length,
-      hint: 'Online donations not enabled',
-      icon: 'heart',
-      to: '/donations',
-    },
+  ];
+
+  const quickActions: { label: string; icon: IconName; to: string }[] = [
+    { label: 'Add event', icon: 'plus', to: '/events' },
+    { label: 'Post announcement', icon: 'megaphone', to: '/messages' },
+    { label: 'Upload photos', icon: 'upload', to: '/gallery' },
+    { label: 'Edit page content', icon: 'edit', to: '/content' },
   ];
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* Greeting */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl sm:text-4xl">Overview</h1>
-          <p className="text-sand-700 mt-1">A summary of website content and activity.</p>
+          <p className="text-sand-600 text-sm">{today}</p>
+          <h1 className="mt-1 text-3xl sm:text-4xl">
+            Hari Om! <span className="block sm:inline">Welcome to the Ashram Administration.</span>
+          </h1>
+          <p className="text-sand-700 mt-2">
+            Signed in as <span className="font-semibold">{user.displayName}</span> · Here is an
+            overview of the website.
+          </p>
         </div>
-        <PlaceholderBadge>Sample data</PlaceholderBadge>
+        <div className="flex items-center gap-3">
+          <PlaceholderBadge>Sample data</PlaceholderBadge>
+          <a
+            href={PUBLIC_SITE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="border-sand-300 text-secondary-900 hover:bg-sand-100 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold"
+          >
+            <Icon name="external" className="size-4" />
+            View website
+          </a>
+        </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+      {/* Key figures */}
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-4">
         {stats.map((s) => (
           <Link key={s.label} to={s.to} className="group">
-            <Card className="h-full p-5 transition-shadow group-hover:shadow-md sm:p-5">
-              <div className="text-sand-600 flex items-center justify-between">
-                <span className="text-sm font-semibold">{s.label}</span>
-                <Icon name={s.icon} className="text-primary-700 size-5" />
+            <Card className="h-full p-4 transition-shadow group-hover:shadow-md sm:p-5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-sand-700 text-sm leading-tight font-semibold">{s.label}</span>
+                <span className="bg-primary-50 text-primary-700 inline-flex size-8 shrink-0 items-center justify-center rounded-full">
+                  <Icon name={s.icon} className="size-4" />
+                </span>
               </div>
-              <p className="text-secondary-900 mt-3 font-serif text-4xl font-semibold">{s.value}</p>
-              <p className="text-sand-600 mt-1 text-sm">{s.hint}</p>
+              <p className="text-secondary-900 mt-2 font-serif text-4xl font-semibold">{s.value}</p>
+              <p className="text-sand-600 text-sm">{s.hint}</p>
             </Card>
           </Link>
         ))}
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <h2 className="text-2xl">Recent enquiries</h2>
-          <ul className="divide-sand-200 mt-4 divide-y">
-            {enquiries.map((e) => (
-              <li key={e.id} className="flex items-start justify-between gap-4 py-3">
-                <div>
-                  <p className="text-sand-900 font-semibold">{e.subject}</p>
-                  <p className="text-sand-600 text-sm">{e.name}</p>
-                </div>
-                <span
-                  className={
-                    e.handled
-                      ? 'bg-sand-100 text-sand-700 rounded-full px-2.5 py-0.5 text-xs'
-                      : 'bg-primary-50 text-primary-800 rounded-full px-2.5 py-0.5 text-xs font-semibold'
-                  }
-                >
-                  {e.handled ? 'Handled' : 'New'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-
-        <Card>
-          <h2 className="text-2xl">Upcoming events</h2>
-          <ul className="divide-sand-200 mt-4 divide-y">
-            {events.map((e) => (
-              <li key={e.id} className="flex items-start justify-between gap-4 py-3">
-                <div>
-                  <p className="text-sand-900 font-semibold">{t(e.title)}</p>
-                  <p className="text-sand-600 text-sm">
-                    {new Date(e.startsAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
-                  </p>
-                </div>
-                <span className="bg-sand-100 text-sand-700 rounded-full px-2.5 py-0.5 text-xs capitalize">
-                  {e.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+      {/* Quick actions */}
+      <h2 className="sr-only">Quick actions</h2>
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {quickActions.map((a) => (
+          <Link
+            key={a.label}
+            to={a.to}
+            className="border-sand-300 text-secondary-900 hover:border-primary-600 hover:bg-primary-50/50 flex items-center gap-3 rounded-xl border border-dashed bg-white/60 px-4 py-3.5 text-sm font-semibold transition-colors"
+          >
+            <Icon name={a.icon} className="text-primary-700 size-5 shrink-0" />
+            {a.label}
+          </Link>
+        ))}
       </div>
 
-      <PlaceholderNotice className="mt-8">
-        All figures and entries on this page are generic sample data for the prototype. They are not
-        Ashram records.
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:mt-8 lg:grid-cols-[1.25fr_1fr]">
+        {/* Website content status */}
+        <Panel title="Website content" action={<PanelLink to="/content">Manage</PanelLink>}>
+          <div className="mb-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-sand-700">Pages with authentic content</span>
+              <span className="text-sand-900 font-semibold">
+                {publishedPages} of {pages.length}
+              </span>
+            </div>
+            <div className="bg-sand-200 mt-2 h-2 overflow-hidden rounded-full">
+              <div
+                className="bg-primary-600 h-full rounded-full"
+                style={{ width: `${(publishedPages / Math.max(pages.length, 1)) * 100}%` }}
+              />
+            </div>
+          </div>
+          <ul className="divide-sand-200 divide-y">
+            {pages.map((p) => {
+              const s = statusStyle[p.contentStatus];
+              return (
+                <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+                  <span className="text-sand-900 font-medium">{t(p.title)}</span>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                      s.className,
+                    )}
+                  >
+                    {s.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+
+        <div className="grid gap-4 sm:gap-6">
+          {/* Messages */}
+          <Panel title="Recent messages" action={<PanelLink to="/messages">Open inbox</PanelLink>}>
+            <ul className="divide-sand-200 divide-y">
+              {messages.map((msg) => (
+                <li key={msg.id} className="flex items-center gap-3 py-3">
+                  <span className="bg-sand-100 text-sand-700 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+                    {msg.name
+                      .split(' ')
+                      .map((p) => p[0])
+                      .join('')
+                      .slice(0, 2)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sand-900 truncate font-semibold">{msg.name}</p>
+                    <p className="text-sand-600 truncate text-sm">{msg.subject}</p>
+                  </div>
+                  {!msg.handled && (
+                    <span
+                      role="img"
+                      className="bg-primary-600 size-2.5 shrink-0 rounded-full"
+                      aria-label="New"
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          {/* Announcements */}
+          <Panel title="Announcements" action={<PanelLink to="/messages">Manage</PanelLink>}>
+            <ul className="space-y-2">
+              {announcements.map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-3">
+                  <span className="text-sand-900 truncate">{t(a.title)}</span>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize',
+                      a.status === 'published'
+                        ? 'bg-emerald-50 text-emerald-800'
+                        : 'bg-sand-100 text-sand-700',
+                    )}
+                  >
+                    {a.status === 'published' ? 'Live' : a.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+      </div>
+
+      {/* Upcoming events */}
+      <Panel
+        title="Upcoming events"
+        action={<PanelLink to="/events">All events</PanelLink>}
+        className="mt-4 sm:mt-6"
+      >
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {events.map((e) => {
+            const d = new Date(e.startsAt);
+            return (
+              <li
+                key={e.id}
+                className="border-sand-200 flex items-center gap-4 rounded-xl border p-3"
+              >
+                <div className="bg-accent-50 text-accent-800 flex size-14 shrink-0 flex-col items-center justify-center rounded-lg">
+                  <span className="text-xl leading-none font-bold">{d.getDate()}</span>
+                  <span className="text-xs font-semibold uppercase">
+                    {d.toLocaleDateString('en-IN', { month: 'short' })}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sand-900 truncate font-semibold">{t(e.title)}</p>
+                  <p className="text-sand-600 text-sm capitalize">{e.status}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+
+      <PlaceholderNotice className="mt-6">
+        All names, figures and entries on this page are generic sample data for the prototype. They
+        are not Ashram records.
       </PlaceholderNotice>
     </div>
   );

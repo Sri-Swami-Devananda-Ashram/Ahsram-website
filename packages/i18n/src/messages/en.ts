@@ -3,6 +3,8 @@
  *
  * Ashram content (history, teachings, schedules, events…) will come from the
  * database as LocalizedText. Only labels, buttons and headings live here.
+ * Texts marked as placeholders describe what the Ashram will supply – they
+ * must never contain invented facts.
  *
  * Hindi (hi.ts) and Telugu (te.ts) must later export an object that
  * `satisfies Messages`, so TypeScript reports any missing translation.
@@ -17,40 +19,175 @@ export const en = {
     placeholderContent:
       'Placeholder content – authentic text and photographs will be provided by the Ashram.',
     placeholderLabel: 'Placeholder',
+    /** Second line on every image placeholder. */
+    imagePending: 'Ashram-approved photograph to be added',
+    /** What each image placeholder is reserved for. */
+    images: {
+      hero: 'Main photograph of the Ashram',
+      ashram: 'Photograph of the Ashram',
+      history: 'Historical photograph of the Ashram',
+      milestone: 'Milestone photograph',
+      gallery: 'Gallery photograph',
+      galleryShort: 'Gallery photo',
+      swamijiPortrait: 'Portrait of Swamiji',
+      swamijiPhoto: 'Photo of Swamiji',
+      guruPortrait: 'Guru portrait',
+      map: 'Location map',
+      mapPending: 'Map to be added once the address is confirmed',
+    },
+    toBeProvided: 'To be provided',
   },
+  /** Short labels used in the header and footer menus. */
   nav: {
     home: 'Home',
     about: 'About',
-    schedule: 'Daily Schedule',
-    events: 'Events',
     teachings: 'Teachings',
+    events: 'Events & Programs',
     gallery: 'Gallery',
-    donate: 'Donate',
-    contact: 'Visit & Contact',
+    contact: 'Contact',
+    visitCta: 'Plan a Visit',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     skipToContent: 'Skip to main content',
+    breadcrumb: 'Breadcrumb',
+  },
+  /** Full page titles. */
+  pages: {
+    about: 'About Ashram & Swamiji',
+    teachings: 'Teachings & Spiritual Activities',
+    events: 'Events & Programs',
+    gallery: 'Gallery',
+    contact: 'Contact',
   },
   home: {
-    heroEyebrow: 'Welcome',
-    heroTitle: 'Sri Devananda Ashram',
-    heroSubtitle: 'Introductory welcome text will be provided by the Ashram.',
-    heroPrimaryCta: 'Plan your visit',
-    heroSecondaryCta: 'View daily schedule',
+    heroEyebrow: 'Welcome to',
+    heroSubtitle: 'A short welcome message from the Ashram will appear here.',
+    heroPrimaryCta: 'Plan a Visit',
+    heroSecondaryCta: 'Upcoming Programs',
+
+    announcementLabel: 'Announcement',
+    announcementText: 'Announcements published from the admin dashboard will appear here.',
+
+    aboutEyebrow: 'About',
     aboutTitle: 'About the Ashram',
     aboutBody:
-      'This section will introduce the Ashram, its spiritual lineage and its mission. Authentic text to be supplied by the Ashram.',
-    scheduleTitle: 'Daily Schedule',
-    scheduleBody: 'Daily programme timings will appear here once provided by the Ashram.',
-    eventsTitle: 'Upcoming Events',
-    eventsBody: 'Festivals, retreats and special programmes will be listed here.',
-    quoteTitle: 'Words of Wisdom',
-    quoteBody: 'An approved quotation will be placed here.',
-    learnMore: 'Learn more',
+      'An introduction to the Ashram, its history and its mission will appear here, using text provided by the Ashram.',
+    aboutCta: 'Read more about the Ashram',
+
+    teachingsEyebrow: 'Teachings',
+    teachingsTitle: 'Teachings & Spiritual Activities',
+    teachingsDescription:
+      'Teachings, regular practices and spiritual activities of the Ashram will be described here.',
+    teachingsItemTitle: 'Activity name',
+    teachingsItemBody: 'A short description will be provided by the Ashram.',
+    teachingsCta: 'Explore teachings',
+
+    eventsEyebrow: 'Events & Programs',
+    eventsTitle: 'Events & Upcoming Programs',
+    eventsDescription: 'Festivals, retreats and special programmes will be listed here.',
+    eventItemTitle: 'Event name',
+    eventItemBody: 'Details to be provided by the Ashram.',
+    dateTbc: 'TBC',
+    dailyTitle: 'Daily Programme',
+    dailyBody: 'Timings to be provided by the Ashram.',
+    dailyItem: 'Programme name',
+    timePlaceholder: '--:--',
+    eventsCta: 'All events & programs',
+
+    swamijiEyebrow: 'Introduction to Swamiji',
+    swamijiTitle: 'Swamiji',
+    swamijiNameNote: 'Name and title to be provided by the Ashram',
+    swamijiBody:
+      'A brief introduction to Swamiji will appear here, using text provided by the Ashram.',
+    swamijiQuote: 'A message or teaching of Swamiji, approved by the Ashram, will be placed here.',
+    quoteAttribution: 'Swamiji',
+    quoteSource: 'Name and source to be confirmed by the Ashram',
+    swamijiCta: 'Read about Swamiji',
+
+    galleryEyebrow: 'Gallery',
+    galleryTitle: 'Moments from the Ashram',
+    galleryDescription:
+      'Photographs will be added once they are approved for publication by the Ashram.',
+    galleryCta: 'View gallery',
+
+    visitEyebrow: 'Contact & Location',
+    visitTitle: 'Visit the Ashram',
+    visitBody: 'Address, visiting hours and directions will be provided by the Ashram.',
+    visitCta: 'Contact the Ashram',
+  },
+  about: {
+    heroIntro:
+      'An introduction to the Ashram and to Swamiji will appear here, using text provided by the Ashram.',
+    sectionNavLabel: 'On this page',
+    /** Approved section order: History → Mission & Ideals → Guru Parampara → About Swamiji. */
+    sections: {
+      history: 'History of the Ashram',
+      mission: 'Mission & Ideals',
+      lineage: 'Guru Parampara',
+      swamiji: 'About Swamiji',
+    },
+
+    historyEyebrow: 'History',
+    historyTitle: 'History of the Ashram',
+    historyBody1:
+      'An account of how the Ashram began, and how it has grown, will appear here using text provided by the Ashram.',
+    historyBody2:
+      'Dates, names and events will only be published once they have been verified by the Ashram.',
+    factsTitle: 'At a glance',
+    factEstablished: 'Established',
+    factLocation: 'Location',
+    factAffiliation: 'Affiliation',
+
+    timelineTitle: 'Key Moments',
+    timelineDescription:
+      'Milestones in the life of the Ashram will be presented here once they are confirmed by the Ashram.',
+    timelineNotice:
+      'Template only – no milestones have been added yet. Each entry will show a year, a title and a short description verified by the Ashram.',
+    milestoneYear: 'Year to be confirmed',
+    milestoneLabel: 'Milestone',
+    milestoneBody: 'Title and description to be provided by the Ashram.',
+
+    missionEyebrow: 'Mission & Ideals',
+    missionTitle: 'Mission & Ideals',
+    missionDescription:
+      'The mission and guiding ideals of the Ashram will be stated here in the Ashram’s own words.',
+    missionItems: {
+      mission: 'Mission',
+      vision: 'Vision',
+      ideals: 'Ideals',
+    },
+    missionItemBody: 'Text to be provided by the Ashram.',
+
+    swamijiEyebrow: 'About Swamiji',
+    swamijiNameLabel: 'Swamiji',
+    swamijiNameNote: 'Name and title to be provided by the Ashram',
+    swamijiBioTitle: 'Life & Spiritual Journey',
+    swamijiBio1:
+      'A biography of Swamiji will appear here, using text provided and approved by the Ashram.',
+    swamijiBio2:
+      'Further paragraphs can describe Swamiji’s service and teachings. No details will be published without the Ashram’s confirmation.',
+    swamijiQuote: 'A message or teaching of Swamiji, approved by the Ashram, will be placed here.',
+
+    lineageEyebrow: 'Spiritual Lineage',
+    lineageTitle: 'Guru Parampara',
+    lineageDescription:
+      'The spiritual lineage of the Ashram will be shown here exactly as provided by the Ashram.',
+    lineageName: 'Name to be provided',
+    lineageRole: 'Relationship to be provided',
+    lineageNotice:
+      'Layout preview only – the names, order and number of entries will follow the lineage provided by the Ashram.',
+    affiliationTitle: 'Divine Life Society',
+    affiliationBody:
+      'The relationship of the Ashram with the Divine Life Society will be described here, using text provided by the Ashram.',
+
+    closingTitle: 'Visit the Ashram',
+    closingBody: 'Information about visiting the Ashram will be available on the Contact page.',
+    closingPrimary: 'Plan a Visit',
+    closingSecondary: 'Explore Teachings',
   },
   comingSoon: {
     title: 'This page is being prepared',
-    body: 'This section is planned for a future prototype version. Content will be added after review by the Ashram.',
+    body: 'The design of this page will be shared for review next. Content will be added once provided by the Ashram.',
     backHome: 'Return to Home',
   },
   notFound: {

@@ -27,16 +27,18 @@ password.
 
 ## Scripts (run from the repository root)
 
-| Command                  | What it does                                           |
-| ------------------------ | ------------------------------------------------------ |
-| `npm run dev:public`     | Start the public site with live reload (port 5173)     |
-| `npm run dev:admin`      | Start the admin dashboard with live reload (port 5174) |
-| `npm run build`          | Production build of both apps                          |
-| `npm run preview:public` | Serve the built public site locally (port 4173)        |
-| `npm run preview:admin`  | Serve the built admin dashboard locally (port 4174)    |
-| `npm run typecheck`      | TypeScript check of every app and package              |
-| `npm run lint`           | ESLint                                                 |
-| `npm run format`         | Format all files with Prettier                         |
+| Command                    | What it does                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm run dev:public`       | Start the public site with live reload (port 5173)                |
+| `npm run dev:admin`        | Start the admin dashboard with live reload (port 5174)            |
+| `npm run dev:public:phone` | Same, reachable from phones on the same Wi-Fi (see "Network" URL) |
+| `npm run dev:admin:phone`  | Same, reachable from phones on the same Wi-Fi (see "Network" URL) |
+| `npm run build`            | Production build of both apps                                     |
+| `npm run preview:public`   | Serve the built public site locally (port 4173)                   |
+| `npm run preview:admin`    | Serve the built admin dashboard locally (port 4174)               |
+| `npm run typecheck`        | TypeScript check of every app and package                         |
+| `npm run lint`             | ESLint                                                            |
+| `npm run format`           | Format all files with Prettier                                    |
 
 Build output: `apps/public/build/client/` and `apps/admin/dist/` – plain static files that can be
 uploaded to any static host.

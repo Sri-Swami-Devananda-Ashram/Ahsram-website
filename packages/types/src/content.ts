@@ -50,6 +50,39 @@ export interface Announcement extends BaseRecord {
   status: PublishStatus;
 }
 
+export interface GalleryAlbum extends BaseRecord {
+  title: LocalizedText;
+  description?: LocalizedText;
+  coverImageUrl?: string;
+  photoCount: number;
+  status: PublishStatus;
+}
+
+export interface GalleryPhoto extends BaseRecord {
+  albumId: string;
+  imageUrl: string;
+  caption?: LocalizedText;
+  /** Permission to publish confirmed by the Ashram. */
+  publishApproved: boolean;
+  sortOrder: number;
+}
+
+/** Keys of the editable public website pages (Version 1 scope). */
+export type SitePageKey = 'home' | 'about' | 'teachings' | 'events' | 'gallery' | 'contact';
+
+/**
+ * Tracks the content state of each public page.
+ * "placeholder" = still showing prototype text; "awaiting_review" = authentic
+ * text entered, not yet approved; "published" = approved and live.
+ */
+export type ContentStatus = 'placeholder' | 'awaiting_review' | 'published';
+
+export interface SitePage extends BaseRecord {
+  key: SitePageKey;
+  title: LocalizedText;
+  contentStatus: ContentStatus;
+}
+
 export interface Enquiry extends BaseRecord {
   name: string;
   email?: string;

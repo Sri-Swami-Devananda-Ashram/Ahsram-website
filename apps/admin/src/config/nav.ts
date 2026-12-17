@@ -1,4 +1,4 @@
-import type { IconName } from '../components/Icon';
+import type { IconName } from '@ashram/ui';
 
 /** Prototype identification shown in the banner. Bump on every review round. */
 export const PROTOTYPE = {
@@ -7,22 +7,70 @@ export const PROTOTYPE = {
   version: 1,
 } as const;
 
+/**
+ * Address of the public website, for "View website" links.
+ * Set VITE_PUBLIC_SITE_URL when deploying; locally it defaults to the public
+ * dev server on the same host (so it also works when previewing on a phone).
+ */
+export const PUBLIC_SITE_URL =
+  (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined) ??
+  `${window.location.protocol}//${window.location.hostname}:5173`;
+
 export interface AdminNavItem {
   path: string;
+  /** Full name (sidebar, page title). */
   label: string;
+  /** Short name for the mobile bottom bar. */
+  shortLabel: string;
   icon: IconName;
-  /** Planned for a later prototype version. */
+  /** What the section will let editors do – shown until the section is built. */
+  description: string;
+  /** Section not yet built in this prototype round. */
   planned?: boolean;
 }
 
-/** Sidebar navigation. Sections marked `planned` render a "coming soon" page. */
+/** Admin sections – Version 1 scope (five sections + separate login screen). */
 export const ADMIN_NAV: AdminNavItem[] = [
-  { path: '/', label: 'Overview', icon: 'home' },
-  { path: '/events', label: 'Events', icon: 'calendar', planned: true },
-  { path: '/schedule', label: 'Daily Schedule', icon: 'clock', planned: true },
-  { path: '/announcements', label: 'Announcements', icon: 'megaphone', planned: true },
-  { path: '/gallery', label: 'Gallery', icon: 'image', planned: true },
-  { path: '/donations', label: 'Donations', icon: 'heart', planned: true },
-  { path: '/enquiries', label: 'Enquiries', icon: 'mail', planned: true },
-  { path: '/settings', label: 'Settings & Users', icon: 'settings', planned: true },
+  {
+    path: '/',
+    label: 'Dashboard Overview',
+    shortLabel: 'Overview',
+    icon: 'home',
+    description: 'Summary of website content, upcoming events and new messages.',
+  },
+  {
+    path: '/content',
+    label: 'Website Content',
+    shortLabel: 'Content',
+    icon: 'file',
+    description:
+      'Edit the text and images of each public page (Home, About Ashram & Swamiji, Teachings, Contact) and track which pages still show placeholder content.',
+    planned: true,
+  },
+  {
+    path: '/events',
+    label: 'Events & Schedule',
+    shortLabel: 'Events',
+    icon: 'calendar',
+    description:
+      'Add, edit and publish events and programmes, and maintain the daily programme timings.',
+    planned: true,
+  },
+  {
+    path: '/gallery',
+    label: 'Gallery',
+    shortLabel: 'Gallery',
+    icon: 'image',
+    description: 'Create albums, upload photographs, add captions and choose what is published.',
+    planned: true,
+  },
+  {
+    path: '/messages',
+    label: 'Announcements & Messages',
+    shortLabel: 'Messages',
+    icon: 'inbox',
+    description:
+      'Post announcements shown on the website, and read and respond to messages sent through the contact form.',
+    planned: true,
+  },
 ];

@@ -14,6 +14,8 @@
   "scripts": {
     "dev:public": "npm run dev --workspace @ashram/public",
     "dev:admin": "npm run dev --workspace @ashram/admin",
+    "dev:public:phone": "npm run dev --workspace @ashram/public -- --host",
+    "dev:admin:phone": "npm run dev --workspace @ashram/admin -- --host",
     "build": "npm run build --workspace @ashram/public && npm run build --workspace @ashram/admin",
     "build:public": "npm run build --workspace @ashram/public",
     "build:admin": "npm run build --workspace @ashram/admin",

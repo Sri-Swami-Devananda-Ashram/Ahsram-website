@@ -4,14 +4,17 @@ import type {
   ContentRepository,
   DonationRepository,
   EnquiryRepository,
+  GalleryRepository,
   ListOptions,
 } from '../repositories';
 import {
+  sampleAlbums,
   sampleAnnouncements,
   sampleDonations,
   sampleEnquiries,
   sampleEvents,
   sampleSchedule,
+  sampleSitePages,
 } from './mockData';
 
 function applyOptions<T extends { status: string }>(items: T[], options?: ListOptions): T[] {
@@ -25,6 +28,12 @@ export const mockContent: ContentRepository = {
   getEventBySlug: async (slug) => sampleEvents.find((e) => e.slug === slug) ?? null,
   listSchedule: async (o) => applyOptions(sampleSchedule, o),
   listAnnouncements: async (o) => applyOptions(sampleAnnouncements, o),
+  listSitePages: async () => sampleSitePages,
+};
+
+export const mockGallery: GalleryRepository = {
+  listAlbums: async (o) => applyOptions(sampleAlbums, o),
+  listPhotos: async () => [],
 };
 
 export const mockEnquiries: EnquiryRepository = {

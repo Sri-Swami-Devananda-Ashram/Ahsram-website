@@ -13,10 +13,20 @@ export function Ornament({ className }: { className?: string }) {
 }
 
 /** Slim bar marking a build as a prototype version for reviewers. */
-export function PrototypeBanner({ children }: { children: ReactNode }) {
+export function PrototypeBanner({
+  children,
+  label = 'Prototype notice',
+}: {
+  children: ReactNode;
+  /** Accessible name of the banner region. */
+  label?: string;
+}) {
   return (
-    <div className="bg-secondary-950 text-sand-200 px-4 py-1.5 text-center text-xs tracking-wide">
+    <section
+      aria-label={label}
+      className="bg-secondary-950 text-sand-200 px-4 py-1.5 text-center text-xs tracking-wide"
+    >
       {children}
-    </div>
+    </section>
   );
 }

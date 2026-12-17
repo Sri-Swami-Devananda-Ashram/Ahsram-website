@@ -2,110 +2,333 @@ import { useI18n } from '@ashram/i18n';
 import {
   Card,
   Container,
+  Icon,
   Ornament,
   PlaceholderBadge,
   PlaceholderImage,
-  PlaceholderNotice,
-  Section,
   buttonClasses,
+  type IconName,
 } from '@ashram/ui';
 import { Link } from 'react-router';
+import { ArchPortrait } from '../components/ArchPortrait';
+import { Eyebrow, SectionIntro, TextLink } from '../components/SectionIntro';
 import { pageMeta } from '../config/site';
 
 export const meta = () => pageMeta();
 
+/**
+ * Homepage – section order agreed with the Ashram (Version 1):
+ * Hero/Welcome → About the Ashram → Teachings & Spiritual Activities →
+ * Events & Upcoming Programs → Introduction to Swamiji → Gallery →
+ * Contact & Location → Footer.
+ */
 export default function Home() {
   const { m, path } = useI18n();
+  const h = m.home;
+  const placeholder = <PlaceholderBadge>{m.prototype.placeholderLabel}</PlaceholderBadge>;
+  const img = m.prototype.images;
+  const pending = m.prototype.imagePending;
 
-  const highlights = [
-    { title: m.home.scheduleTitle, body: m.home.scheduleBody, to: '/schedule' },
-    { title: m.home.eventsTitle, body: m.home.eventsBody, to: '/events' },
-    { title: m.nav.teachings, body: m.comingSoon.body, to: '/teachings' },
-  ];
+  const activityIcons: IconName[] = ['book', 'sparkle', 'users'];
 
   return (
     <>
-      {/* Hero */}
+      {/* ───────────── 1. Hero / Welcome ───────────── */}
       <section className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,var(--color-primary-100),transparent_55%),radial-gradient(ellipse_at_bottom_right,var(--color-accent-100),transparent_50%)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,var(--color-primary-100),transparent_60%),radial-gradient(ellipse_at_bottom_right,var(--color-accent-100),transparent_55%)]"
         />
-        <Container className="grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+        <Container className="grid items-center gap-10 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-24">
           <div>
-            <p className="text-primary-700 text-sm font-semibold tracking-[0.25em] uppercase">
-              {m.home.heroEyebrow}
-            </p>
-            <h1 className="mt-4 text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-              {m.home.heroTitle}
+            <Eyebrow className="tracking-[0.3em]">{h.heroEyebrow}</Eyebrow>
+            <h1 className="mt-3 text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
+              {m.site.name}
             </h1>
-            <p className="text-sand-700 mt-3 font-serif text-2xl italic">{m.site.affiliation}</p>
-            <Ornament className="my-8 justify-start" />
-            <p className="text-sand-700 max-w-xl text-lg">{m.home.heroSubtitle}</p>
-            <PlaceholderBadge className="mt-4">{m.prototype.placeholderLabel}</PlaceholderBadge>
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link to={path('/contact')} className={buttonClasses('primary', 'lg')}>
-                {m.home.heroPrimaryCta}
+            <p className="text-sand-700 mt-2 font-serif text-xl italic sm:text-2xl">
+              {m.site.affiliation}
+            </p>
+            <Ornament className="my-6 justify-start sm:my-8" />
+            <p className="text-sand-700 max-w-xl text-lg">{h.heroSubtitle}</p>
+            <div className="mt-3">{placeholder}</div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <Link
+                to={path('/contact')}
+                className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}
+              >
+                {h.heroPrimaryCta}
               </Link>
-              <Link to={path('/schedule')} className={buttonClasses('outline', 'lg')}>
-                {m.home.heroSecondaryCta}
+              <Link
+                to={path('/events')}
+                className={buttonClasses('outline', 'lg', 'w-full sm:w-auto')}
+              >
+                {h.heroSecondaryCta}
               </Link>
             </div>
           </div>
-          <PlaceholderImage
-            label="Ashram photograph"
-            className="aspect-[4/3] w-full lg:aspect-[4/5]"
-          />
+
+          <div className="relative">
+            {/* Offset frame for a calm, layered look */}
+            <div
+              aria-hidden="true"
+              className="border-accent-300/70 absolute inset-0 translate-x-2 translate-y-2 rounded-[2rem] border sm:translate-x-4 sm:translate-y-4"
+            />
+            <PlaceholderImage
+              label={img.hero}
+              note={pending}
+              className="relative aspect-[4/3] w-full rounded-[2rem] lg:aspect-[4/5]"
+            />
+          </div>
         </Container>
       </section>
 
-      {/* Quotation */}
-      <Section tone="deep" className="text-center">
-        <p className="text-accent-300 text-sm font-semibold tracking-[0.25em] uppercase">
-          {m.home.quoteTitle}
-        </p>
-        <Ornament className="my-6" />
-        <blockquote className="text-sand-50 mx-auto max-w-3xl font-serif text-3xl leading-snug italic sm:text-4xl">
-          “{m.home.quoteBody}”
-        </blockquote>
-        <PlaceholderBadge className="mt-8">{m.prototype.placeholderLabel}</PlaceholderBadge>
-      </Section>
+      {/* Announcement strip (managed from the admin dashboard) */}
+      <section aria-label={h.announcementLabel} className="border-sand-200 border-y bg-white/60">
+        <Container className="flex items-start gap-4 py-5 sm:items-center">
+          <span className="bg-primary-50 text-primary-700 inline-flex size-10 shrink-0 items-center justify-center rounded-full">
+            <Icon name="megaphone" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+            <p className="text-primary-800 text-sm font-semibold tracking-wide uppercase">
+              {h.announcementLabel}
+            </p>
+            <p className="text-sand-700 flex-1">{h.announcementText}</p>
+          </div>
+          <div className="hidden sm:block">{placeholder}</div>
+        </Container>
+      </section>
 
-      {/* About preview */}
+      {/* ───────────── 2. About the Ashram ───────────── */}
       <section className="py-16 sm:py-24">
-        <Container className="grid items-center gap-12 lg:grid-cols-2">
-          <PlaceholderImage label="Ashram photograph" className="aspect-[4/3] w-full" />
+        <Container className="grid items-center gap-10 md:grid-cols-2 lg:gap-16">
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="bg-accent-100/60 absolute -inset-3 -z-10 -rotate-2 rounded-[2rem] sm:-inset-4"
+            />
+            <PlaceholderImage
+              label={img.ashram}
+              note={pending}
+              className="aspect-[4/3] w-full rounded-[1.75rem]"
+            />
+          </div>
           <div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl">{m.home.aboutTitle}</h2>
+            <Eyebrow>{h.aboutEyebrow}</Eyebrow>
+            <h2 className="mt-2 text-[2rem] leading-tight sm:text-4xl lg:text-5xl">
+              {h.aboutTitle}
+            </h2>
             <Ornament className="my-6 justify-start" />
-            <p className="text-sand-700 text-lg">{m.home.aboutBody}</p>
-            <Link to={path('/about')} className={buttonClasses('secondary', 'md', 'mt-8')}>
-              {m.home.learnMore}
+            <p className="text-sand-700 text-lg">{h.aboutBody}</p>
+            <div className="mt-4">{placeholder}</div>
+            <div className="mt-8">
+              <TextLink to={path('/about')}>{h.aboutCta}</TextLink>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* ───────────── 3. Teachings & Spiritual Activities ───────────── */}
+      <section className="bg-sand-100 py-16 sm:py-24">
+        <Container>
+          <SectionIntro
+            align="center"
+            eyebrow={h.teachingsEyebrow}
+            title={h.teachingsTitle}
+            description={h.teachingsDescription}
+          />
+          <ul className="grid gap-4 sm:grid-cols-3 sm:gap-6">
+            {activityIcons.map((icon) => (
+              <li key={icon}>
+                <Card className="flex h-full gap-4 p-5 sm:flex-col sm:gap-0 sm:p-8 sm:text-center">
+                  <span className="bg-primary-50 text-primary-700 ring-primary-100 inline-flex size-12 shrink-0 items-center justify-center rounded-full ring-4 sm:mx-auto sm:mb-6 sm:size-14 sm:ring-8">
+                    <Icon name={icon} className="size-6" />
+                  </span>
+                  <div>
+                    <h3 className="text-xl sm:text-2xl">{h.teachingsItemTitle}</h3>
+                    <p className="text-sand-700 mt-1 text-[0.95rem] sm:mt-3">
+                      {h.teachingsItemBody}
+                    </p>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-col items-center gap-4 sm:mt-10">
+            {placeholder}
+            <Link to={path('/teachings')} className={buttonClasses('secondary', 'md')}>
+              {h.teachingsCta}
             </Link>
           </div>
         </Container>
       </section>
 
-      {/* Highlights */}
-      <Section tone="muted" eyebrow={m.footer.linksHeading} title={m.site.name}>
-        <div className="grid gap-6 md:grid-cols-3">
-          {highlights.map((h) => (
-            <Card key={h.to} className="flex flex-col">
-              <h3 className="text-2xl">{h.title}</h3>
-              <p className="text-sand-700 mt-3 flex-1">{h.body}</p>
+      {/* ───────────── 4. Events & Upcoming Programs ───────────── */}
+      <section className="py-16 sm:py-24">
+        <Container>
+          <SectionIntro
+            eyebrow={h.eventsEyebrow}
+            title={h.eventsTitle}
+            description={h.eventsDescription}
+            action={<TextLink to={path('/events')}>{h.eventsCta}</TextLink>}
+          />
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-8">
+            <ul className="space-y-4">
+              {[1, 2, 3].map((n) => (
+                <li key={n}>
+                  <Card className="flex items-center gap-4 p-4 sm:gap-6 sm:p-5">
+                    <div className="border-accent-300 bg-accent-50 text-accent-800 flex size-16 shrink-0 flex-col items-center justify-center rounded-xl border sm:size-20">
+                      <Icon name="calendar" className="size-5" />
+                      <span className="mt-1 text-xs font-bold tracking-widest">{h.dateTbc}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-xl sm:text-2xl">{h.eventItemTitle}</h3>
+                      <p className="text-sand-700 mt-1 text-[0.95rem]">{h.eventItemBody}</p>
+                    </div>
+                    <Icon name="arrowRight" className="text-sand-400 hidden size-5 sm:block" />
+                  </Card>
+                </li>
+              ))}
+            </ul>
+
+            <div className="bg-sand-100 border-sand-200 rounded-2xl border p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <Icon name="clock" className="text-primary-700 size-6" />
+                <h3 className="text-2xl sm:text-3xl">{h.dailyTitle}</h3>
+              </div>
+              <p className="text-sand-700 mt-2 text-sm">{h.dailyBody}</p>
+              <ol className="mt-6">
+                {[1, 2, 3, 4].map((n) => (
+                  <li
+                    key={n}
+                    className="border-sand-300 flex items-center gap-4 border-b border-dashed py-3.5 last:border-b-0"
+                  >
+                    <span className="text-accent-700 w-14 font-mono text-sm tabular-nums">
+                      {h.timePlaceholder}
+                    </span>
+                    <span className="text-sand-900">{h.dailyItem}</span>
+                  </li>
+                ))}
+              </ol>
+              <PlaceholderBadge className="mt-5">{m.prototype.placeholderLabel}</PlaceholderBadge>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* ───────────── 5. Introduction to Swamiji ───────────── */}
+      <section className="bg-secondary-950 relative overflow-hidden py-16 sm:py-24">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgb(201_148_42/0.14),transparent_60%)]"
+        />
+        <Container className="relative grid items-center gap-12 md:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <ArchPortrait
+            label={img.swamijiPortrait}
+            note={pending}
+            tone="dark"
+            className="mx-auto w-56 sm:w-64 md:w-full md:max-w-80"
+          />
+          <div className="text-center md:text-left">
+            <Eyebrow tone="dark">{h.swamijiEyebrow}</Eyebrow>
+            <h2 className="text-sand-50 mt-2 text-[2rem] leading-tight sm:text-4xl lg:text-5xl">
+              {h.swamijiTitle}
+            </h2>
+            <p className="text-sand-400 mt-2 text-sm italic">{h.swamijiNameNote}</p>
+            <Ornament className="my-6 md:justify-start" />
+            {/* Short biography, followed by a quotation with attribution */}
+            <p className="text-sand-200 text-lg">{h.swamijiBody}</p>
+            <figure className="border-accent-400/50 mt-8 border-l-2 pl-5 text-left">
+              <blockquote className="text-sand-50 font-serif text-2xl leading-snug italic sm:text-3xl">
+                “{h.swamijiQuote}”
+              </blockquote>
+              <figcaption className="mt-4 flex flex-wrap items-baseline gap-x-2 text-sm">
+                <span className="text-accent-300 font-semibold">— {h.quoteAttribution}</span>
+                <span className="text-sand-400 italic">{h.quoteSource}</span>
+              </figcaption>
+            </figure>
+            <div className="mt-8 flex flex-col items-center gap-5 sm:flex-row md:items-center">
               <Link
-                to={path(h.to)}
-                className="text-primary-700 hover:text-primary-800 mt-6 inline-flex items-center gap-2 font-semibold"
+                to={path('/about#swamiji')}
+                className={buttonClasses(
+                  'outline',
+                  'md',
+                  'border-accent-300/60 text-sand-50 hover:border-accent-300 w-full hover:bg-white/5 sm:w-auto',
+                )}
               >
-                {m.home.learnMore} <span aria-hidden="true">→</span>
+                {h.swamijiCta}
               </Link>
-            </Card>
-          ))}
-        </div>
-        <PlaceholderNotice className="mx-auto mt-12 max-w-2xl text-center">
-          {m.prototype.placeholderContent}
-        </PlaceholderNotice>
-      </Section>
+              {placeholder}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* ───────────── 6. Gallery ───────────── */}
+      <section className="py-16 sm:py-24">
+        <Container>
+          <SectionIntro
+            eyebrow={h.galleryEyebrow}
+            title={h.galleryTitle}
+            description={h.galleryDescription}
+            action={<TextLink to={path('/gallery')}>{h.galleryCta}</TextLink>}
+          />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <PlaceholderImage
+              label={img.gallery}
+              note={pending}
+              className="col-span-2 row-span-2 aspect-square sm:aspect-auto"
+            />
+            {[1, 2, 3, 4].map((n) => (
+              <PlaceholderImage
+                key={n}
+                label={`${img.galleryShort} ${n}`}
+                note={pending}
+                compact
+                className="aspect-square"
+              />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* ───────────── 7. Contact & Location ───────────── */}
+      <section className="pb-16 sm:pb-24">
+        <Container>
+          <Card className="grid gap-0 overflow-hidden p-0 sm:p-0 lg:grid-cols-2">
+            <PlaceholderImage
+              label={img.map}
+              note={img.mapPending}
+              icon="mapPin"
+              className="aspect-[16/9] rounded-none border-0 lg:aspect-auto lg:min-h-80"
+            />
+            <div className="p-6 sm:p-10">
+              <Eyebrow>{h.visitEyebrow}</Eyebrow>
+              <h2 className="mt-2 text-[2rem] leading-tight sm:text-4xl">{h.visitTitle}</h2>
+              <p className="text-sand-700 mt-3">{h.visitBody}</p>
+              <ul className="mt-6 space-y-3">
+                {(['mapPin', 'clock', 'phone'] as const).map((icon) => (
+                  <li key={icon} className="flex items-center gap-3">
+                    <Icon name={icon} className="text-primary-700 size-5 shrink-0" />
+                    <span
+                      aria-hidden="true"
+                      className="bg-sand-200 h-3 w-full max-w-56 rounded-full"
+                    />
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <Link
+                  to={path('/contact')}
+                  className={buttonClasses('primary', 'md', 'w-full sm:w-auto')}
+                >
+                  {h.visitCta}
+                </Link>
+                <div>{placeholder}</div>
+              </div>
+            </div>
+          </Card>
+        </Container>
+      </section>
     </>
   );
 }

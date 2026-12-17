@@ -1,10 +1,17 @@
-import { mockAuth, mockContent, mockDonations, mockEnquiries } from './mock/mockClient';
+import {
+  mockAuth,
+  mockContent,
+  mockDonations,
+  mockEnquiries,
+  mockGallery,
+} from './mock/mockClient';
 import { paymentsDisabled, type PaymentGateway } from './payments';
 import type {
   AuthService,
   ContentRepository,
   DonationRepository,
   EnquiryRepository,
+  GalleryRepository,
 } from './repositories';
 
 export type * from './repositories';
@@ -13,7 +20,10 @@ export { paymentsDisabled } from './payments';
 
 export interface DataClient {
   content: ContentRepository;
+  gallery: GalleryRepository;
+  /** Contact-form messages from website visitors. */
   enquiries: EnquiryRepository;
+  /** Reserved for the donations feature (not in Version 1). */
   donations: DonationRepository;
   auth: AuthService;
   payments: PaymentGateway;
@@ -27,6 +37,7 @@ export interface DataClient {
 export function createDataClient(): DataClient {
   return {
     content: mockContent,
+    gallery: mockGallery,
     enquiries: mockEnquiries,
     donations: mockDonations,
     auth: mockAuth,

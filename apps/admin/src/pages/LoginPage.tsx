@@ -28,7 +28,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--color-primary-100),transparent_60%)] px-4 py-12">
+    <main className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--color-primary-100),transparent_60%)] px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <LogoPlaceholder className="size-14" />
@@ -81,6 +81,6 @@ export function LoginPage() {
           with the backend in a later version.
         </PlaceholderNotice>
       </div>
-    </div>
+    </main>
   );
 }

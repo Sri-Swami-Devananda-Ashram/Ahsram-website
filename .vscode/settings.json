@@ -1,0 +1,14 @@
+{
+  // Use the project's TypeScript version (same as `npm run typecheck`).
+  "typescript.tsdk": "node_modules/typescript/lib",
+
+  // Tailwind CSS v4 uses @theme, @source and @apply. VS Code's built-in CSS
+  // checker does not know them and reports false "Unknown at rule" problems.
+  "css.lint.unknownAtRules": "ignore",
+
+  // With the recommended Tailwind CSS extension installed, treat .css files
+  // as Tailwind stylesheets (autocomplete + correct validation).
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}

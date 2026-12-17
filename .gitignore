@@ -18,4 +18,8 @@ npm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea/
+
+# Local design-review screenshots (not part of the codebase)
+review/

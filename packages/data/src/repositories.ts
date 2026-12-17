@@ -4,7 +4,10 @@ import type {
   AshramEvent,
   Donation,
   Enquiry,
+  GalleryAlbum,
+  GalleryPhoto,
   ScheduleEntry,
+  SitePage,
 } from '@ashram/types';
 
 /**
@@ -24,6 +27,13 @@ export interface ContentRepository {
   getEventBySlug(slug: string): Promise<AshramEvent | null>;
   listSchedule(options?: ListOptions): Promise<ScheduleEntry[]>;
   listAnnouncements(options?: ListOptions): Promise<Announcement[]>;
+  /** Public pages and their content status (placeholder → published). */
+  listSitePages(): Promise<SitePage[]>;
+}
+
+export interface GalleryRepository {
+  listAlbums(options?: ListOptions): Promise<GalleryAlbum[]>;
+  listPhotos(albumId: string): Promise<GalleryPhoto[]>;
 }
 
 export interface EnquiryRepository {

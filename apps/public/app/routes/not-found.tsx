@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <section className="py-24 sm:py-32">
       <Container className="max-w-xl text-center">
-        <p className="text-accent-500 font-serif text-7xl">404</p>
+        <p className="text-accent-600 font-serif text-7xl">404</p>
         <h1 className="mt-4 text-4xl">{m.notFound.title}</h1>
         <Ornament className="my-6" />
         <p className="text-sand-700">{m.notFound.body}</p>

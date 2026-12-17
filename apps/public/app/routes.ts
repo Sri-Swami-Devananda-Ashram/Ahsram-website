@@ -1,7 +1,11 @@
 import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
 
 /**
- * Public site routes.
+ * Public site routes – Version 1 scope (six pages).
+ *
+ * - Daily programme timings are part of "Events & Programs".
+ * - Donate is intentionally NOT included until payment integration and
+ *   donation requirements are ready (types and gateway interface already exist).
  *
  * Future languages: English stays at the root ("/about"); Hindi and Telugu
  * will be added as prefixed copies of the same pages ("/hi/about",
@@ -11,11 +15,9 @@ export default [
   layout('components/SiteLayout.tsx', [
     index('routes/home.tsx'),
     route('about', 'routes/about.tsx'),
-    route('schedule', 'routes/schedule.tsx'),
-    route('events', 'routes/events.tsx'),
     route('teachings', 'routes/teachings.tsx'),
+    route('events', 'routes/events.tsx'),
     route('gallery', 'routes/gallery.tsx'),
-    route('donate', 'routes/donate.tsx'),
     route('contact', 'routes/contact.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),

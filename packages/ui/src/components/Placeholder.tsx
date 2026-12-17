@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../cn';
+import { Icon, type IconName } from './Icon';
 
 /**
  * Components that make placeholder content obvious to reviewers, so nothing in
@@ -46,32 +47,58 @@ export function PlaceholderNotice({
   );
 }
 
-/** Stand-in for a photograph the Ashram will supply. */
-export function PlaceholderImage({ label, className }: { label: string; className?: string }) {
+/**
+ * Stand-in for a photograph the Ashram will supply.
+ *
+ * Always shows a visible caption saying which photograph belongs here, so
+ * reviewers can see exactly where Ashram-approved images will be added.
+ * Screen readers get the same information through the accessible name.
+ */
+export function PlaceholderImage({
+  label,
+  note,
+  className,
+  icon = 'image',
+  compact = false,
+}: {
+  /** What will go here, e.g. "Portrait of Swamiji". */
+  label: string;
+  /** Second line, e.g. "Ashram-approved photograph to be added". */
+  note?: string;
+  className?: string;
+  icon?: IconName;
+  /** Small tiles: a short caption centred under the icon (the note is read by screen readers only). */
+  compact?: boolean;
+}) {
   return (
     <div
       role="img"
-      aria-label={label}
+      aria-label={note ? `${label}. ${note}` : label}
       className={cn(
-        'border-sand-200 from-sand-100 via-primary-50 to-accent-100 relative flex items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-br',
+        'border-sand-200 from-sand-100 via-primary-50 to-accent-100 relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-br',
         className,
       )}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="text-sand-400 size-10"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      >
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <circle cx="9" cy="10" r="2" />
-        <path d="m21 16-5-5-9 9" />
-      </svg>
-      <span className="text-sand-700 absolute bottom-3 left-3 rounded-full bg-white/80 px-3 py-1 text-xs font-medium">
-        {label}
-      </span>
+      <Icon
+        name={icon}
+        className={cn('text-sand-400', compact ? 'size-6 sm:size-8' : 'size-9 sm:size-10')}
+      />
+      {compact ? (
+        <span
+          aria-hidden="true"
+          className="text-sand-700 mt-1.5 max-w-full px-2 text-center text-[0.6875rem] leading-tight font-semibold sm:mt-2 sm:text-xs"
+        >
+          {label}
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="absolute right-3 bottom-3 left-3 rounded-xl bg-white/90 px-3 py-1.5 sm:right-auto sm:max-w-[calc(100%-1.5rem)]"
+        >
+          <span className="text-sand-800 block text-xs font-semibold">{label}</span>
+          {note && <span className="text-sand-700 block text-xs">{note}</span>}
+        </span>
+      )}
     </div>
   );
 }

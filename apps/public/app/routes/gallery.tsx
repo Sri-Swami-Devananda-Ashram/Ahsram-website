@@ -3,10 +3,10 @@ import { DEFAULT_LOCALE } from '@ashram/types';
 import { ComingSoon } from '../components/ComingSoon';
 import { pageMeta } from '../config/site';
 
-export const meta = () => pageMeta(getMessages(DEFAULT_LOCALE).nav.gallery);
+export const meta = () => pageMeta(getMessages(DEFAULT_LOCALE).pages.gallery);
 
-/** Planned for a future prototype version. */
+/** Version 1 page – design to be shared for review after the homepage. */
 export default function GalleryPage() {
   const { m } = useI18n();
-  return <ComingSoon title={m.nav.gallery} />;
+  return <ComingSoon title={m.pages.gallery} />;
 }

@@ -29,7 +29,7 @@ export const router = createBrowserRouter([
       { index: true, loader: dashboardLoader, element: <DashboardPage /> },
       ...ADMIN_NAV.filter((item) => item.planned).map((item) => ({
         path: item.path.slice(1),
-        element: <ComingSoonPage title={item.label} />,
+        element: <ComingSoonPage item={item} />,
       })),
       { path: '*', element: <NotFoundPage /> },
     ],
