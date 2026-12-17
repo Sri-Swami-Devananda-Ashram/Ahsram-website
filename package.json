@@ -1,0 +1,47 @@
+{
+  "name": "ashram-website",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sri Devananda Ashram – public website and admin dashboard (monorepo)",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev:public": "npm run dev --workspace @ashram/public",
+    "dev:admin": "npm run dev --workspace @ashram/admin",
+    "build": "npm run build --workspace @ashram/public && npm run build --workspace @ashram/admin",
+    "build:public": "npm run build --workspace @ashram/public",
+    "build:admin": "npm run build --workspace @ashram/admin",
+    "preview:public": "npm run preview --workspace @ashram/public",
+    "preview:admin": "npm run preview --workspace @ashram/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^7.3.8"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.1"
+  }
+}

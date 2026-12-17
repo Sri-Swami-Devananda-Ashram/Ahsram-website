@@ -1,0 +1,122 @@
+/*
+ * Ashram design tokens – shared by the public site and the admin dashboard.
+ *
+ * PROVISIONAL BRANDING: these colours and fonts are a neutral starting point
+ * (warm ivory, saffron, maroon, gold). When the Ashram supplies its official
+ * logo and colours, update the values below – every component picks them up
+ * automatically because components only use these semantic names.
+ *
+ * Usage in an app stylesheet:
+ *   @import "tailwindcss";
+ *   @import "@ashram/ui/styles.css";
+ */
+
+/* Let Tailwind find class names used inside the shared UI components. */
+@source '../';
+
+@theme {
+  /* Primary – saffron */
+  --color-primary-50: #fff8ed;
+  --color-primary-100: #ffefd4;
+  --color-primary-200: #ffdba8;
+  --color-primary-300: #ffc070;
+  --color-primary-400: #fd9a37;
+  --color-primary-500: #f97c10;
+  --color-primary-600: #e26006;
+  --color-primary-700: #bb4709;
+  --color-primary-800: #95380f;
+  --color-primary-900: #792f10;
+
+  /* Secondary – deep maroon */
+  --color-secondary-50: #fdf3f3;
+  --color-secondary-100: #fbe5e5;
+  --color-secondary-200: #f6cfd0;
+  --color-secondary-300: #eeaaab;
+  --color-secondary-400: #e27c7e;
+  --color-secondary-500: #cf5355;
+  --color-secondary-600: #b33a3e;
+  --color-secondary-700: #922d31;
+  --color-secondary-800: #6f2427;
+  --color-secondary-900: #5a2024;
+  --color-secondary-950: #3a0f12;
+
+  /* Accent – muted gold (use sparingly) */
+  --color-accent-50: #fbf8eb;
+  --color-accent-100: #f6eecb;
+  --color-accent-200: #eedc9a;
+  --color-accent-300: #e4c461;
+  --color-accent-400: #d9ab36;
+  --color-accent-500: #c9942a;
+  --color-accent-600: #ad7421;
+  --color-accent-700: #8b561d;
+  --color-accent-800: #74461f;
+  --color-accent-900: #633b1f;
+
+  /* Neutral – warm sand / ivory */
+  --color-sand-50: #fdfbf7;
+  --color-sand-100: #f8f3ea;
+  --color-sand-200: #efe6d6;
+  --color-sand-300: #e2d4bb;
+  --color-sand-400: #cbb795;
+  --color-sand-500: #a8916c;
+  --color-sand-600: #857154;
+  --color-sand-700: #665643;
+  --color-sand-800: #4a3f33;
+  --color-sand-900: #2e2720;
+
+  /*
+   * Fonts. Devanagari (Hindi) and Telugu fallbacks are listed now so that
+   * adding those languages later only means loading the Noto font files.
+   */
+  --font-serif:
+    'Cormorant Garamond Variable', 'Noto Serif Devanagari', 'Noto Serif Telugu', Georgia, serif;
+  --font-sans:
+    'Source Sans 3 Variable', 'Noto Sans Devanagari', 'Noto Sans Telugu', system-ui, sans-serif;
+
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-sand-50 text-sand-900 font-sans text-[1.0625rem] leading-relaxed antialiased;
+    /* Cormorant uses old-style figures by default (1 looks like I) – force lining numerals. */
+    font-variant-numeric: lining-nums;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-secondary-900 font-serif font-semibold tracking-tight;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    @apply outline-primary-600 outline-2 outline-offset-2;
+  }
+
+  ::selection {
+    @apply bg-primary-200 text-secondary-950;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

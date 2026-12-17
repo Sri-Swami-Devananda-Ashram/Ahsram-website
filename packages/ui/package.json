@@ -1,0 +1,22 @@
+{
+  "name": "@ashram/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/theme.css",
+    "./fonts": "./src/fonts.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ashram/types": "*",
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}
