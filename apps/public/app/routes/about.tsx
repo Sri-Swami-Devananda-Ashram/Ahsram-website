@@ -13,9 +13,11 @@ import {
 } from '@ashram/ui';
 import { Link } from 'react-router';
 import { ArchPortrait } from '../components/ArchPortrait';
+import { Photo } from '../components/Photo';
 import { PageHero } from '../components/PageHero';
 import { Eyebrow, SectionIntro } from '../components/SectionIntro';
 import { pageMeta } from '../config/site';
+import { PHOTOS } from '../content/photos';
 
 export const meta = () => {
   const m = getMessages(DEFAULT_LOCALE);
@@ -34,8 +36,11 @@ const SECTIONS = [
   { id: 'swamiji', key: 'swamiji' },
 ] as const;
 
-/** Offset for the sticky header + section bar when jumping to a section. */
-const sectionClass = 'scroll-mt-32 sm:scroll-mt-36';
+/**
+ * Offset when jumping to a section: header only on phones (the section bar is not sticky
+ * there), header + sticky section bar from tablet width up.
+ */
+const sectionClass = 'scroll-mt-20 md:scroll-mt-36';
 
 export default function AboutPage() {
   const { m, path } = useI18n();
@@ -57,18 +62,18 @@ export default function AboutPage() {
         <div className="mt-4">{placeholder}</div>
       </PageHero>
 
-      {/* ───────────── "On this page" bar (sticky under the header) ───────────── */}
+      {/* ───── "On this page": 2 × 2 grid on phones, sticky single row from tablet up ───── */}
       <nav
         aria-label={a.sectionNavLabel}
-        className="border-sand-200 bg-sand-50/90 sticky top-16 z-30 border-y backdrop-blur-md sm:top-18"
+        className="border-sand-200 bg-sand-50/90 z-30 border-y backdrop-blur-md md:sticky md:top-18"
       >
-        <Container className="px-0 sm:px-8">
-          <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-3 sm:justify-center sm:px-0">
+        <Container>
+          <ul className="grid grid-cols-2 gap-2 py-3 md:flex md:justify-center">
             {SECTIONS.map((s, i) => (
-              <li key={s.id} className="shrink-0">
+              <li key={s.id} className="flex md:shrink-0">
                 <a
                   href={`#${s.id}`}
-                  className="border-sand-300 text-sand-800 hover:border-primary-600 hover:text-primary-800 inline-flex items-center gap-2 rounded-full border bg-white/70 px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+                  className="border-sand-300 text-sand-800 hover:border-primary-600 hover:text-primary-800 flex min-h-11 w-full items-center gap-2 rounded-xl border bg-white/70 px-3 py-2 text-sm leading-snug font-medium transition-colors md:inline-flex md:w-auto md:rounded-full md:px-4 md:whitespace-nowrap"
                 >
                   <span className="text-accent-700 font-serif text-base">{i + 1}</span>
                   {a.sections[s.key]}
@@ -121,11 +126,11 @@ export default function AboutPage() {
             <div className="relative lg:mt-10">
               <div
                 aria-hidden="true"
-                className="bg-accent-100/60 absolute -inset-2 -z-10 rotate-1 rounded-[2rem] sm:-inset-4 sm:rotate-2"
+                className="bg-accent-100/60 absolute -inset-2 -z-10 rotate-1 rounded-[2rem] sm:-inset-3 lg:-inset-4 lg:rotate-2"
               />
-              <PlaceholderImage
-                label={img.history}
-                note={pending}
+              <Photo
+                photo={PHOTOS.shrineDecorated}
+                sizes="(min-width: 1280px) 520px, (min-width: 1024px) 45vw, 100vw"
                 className="aspect-[4/3] w-full rounded-[1.75rem] lg:aspect-[4/5]"
               />
             </div>
@@ -275,6 +280,7 @@ export default function AboutPage() {
               <ArchPortrait
                 label={img.swamijiPortrait}
                 note={pending}
+                photo={PHOTOS.sadguruPortrait}
                 tone="dark"
                 className="mx-auto w-56 sm:w-64 md:w-full md:max-w-80"
               />

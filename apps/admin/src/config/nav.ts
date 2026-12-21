@@ -44,7 +44,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     shortLabel: 'Content',
     icon: 'file',
     description:
-      'Edit the text and images of each public page (Home, About Ashram & Swamiji, Teachings, Contact) and track which pages still show placeholder content.',
+      'Edit the text and images of each public page (Home, About, Teachings, Events, Gallery and Contact) and track which pages still show placeholder content.',
     planned: true,
   },
   {

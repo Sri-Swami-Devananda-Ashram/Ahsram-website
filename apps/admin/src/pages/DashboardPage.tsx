@@ -121,7 +121,7 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl">
       {/* Greeting */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <p className="text-sand-600 text-sm">{today}</p>
           <h1 className="mt-1 text-3xl sm:text-4xl">
@@ -132,13 +132,13 @@ export function DashboardPage() {
             overview of the website.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <PlaceholderBadge>Sample data</PlaceholderBadge>
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <PlaceholderBadge className="whitespace-nowrap">Sample data</PlaceholderBadge>
           <a
             href={PUBLIC_SITE_URL}
             target="_blank"
             rel="noreferrer"
-            className="border-sand-300 text-secondary-900 hover:bg-sand-100 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold"
+            className="border-sand-300 text-secondary-900 hover:bg-sand-100 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap"
           >
             <Icon name="external" className="size-4" />
             View website

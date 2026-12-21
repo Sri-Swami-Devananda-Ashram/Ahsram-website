@@ -43,6 +43,58 @@ password.
 Build output: `apps/public/build/client/` and `apps/admin/dist/` – plain static files that can be
 uploaded to any static host.
 
+## Deployment (Vercel – public website only)
+
+The public website is deployed to Vercel as static files. The **admin dashboard is not deployed**
+until secure sign-in exists.
+
+Configuration lives in [`vercel.json`](vercel.json) at the repository root:
+
+- `npm ci` at the root (the site needs the shared `packages/`), then `npm run build:public`
+- the fallback page is copied to `404.html`, so unknown addresses show the Ashram's "Page not
+  found" page with a real 404 status
+- only `apps/public/build/client` is published
+- headers: `X-Robots-Tag: noindex, nofollow` while the site shows placeholder content, long-term
+  caching for hashed files in `/assets`, and basic security headers
+
+[`.vercelignore`](.vercelignore) keeps `node_modules`, build output, review screenshots and any
+`.env` files out of the upload. No environment variables are needed.
+
+Deploy from the repository root with the Vercel CLI (no global install needed):
+
+```bash
+npx vercel login         # once, sign in through the browser
+npx vercel               # first run: link/create the project (keep the root directory as ./)
+npx vercel --prod        # publish to the project's public .vercel.app address
+```
+
+**Before the official launch:** remove the `X-Robots-Tag` header from `vercel.json` and review
+`apps/public/public/robots.txt`, so search engines can index the site.
+
+### Admin dashboard review deployment (private)
+
+The admin prototype accepts any credentials, so it may only be deployed behind **Vercel
+Deployment Protection**. It is a separate Vercel project, `sri-devananda-ashram-admin`, configured
+by [`apps/admin/vercel.json`](apps/admin/vercel.json) (install and build at the repository root,
+publish `dist`, every route rewritten to `index.html`, `noindex` and security headers).
+
+Project settings in the Vercel dashboard, set **before** the first deployment:
+
+- Root Directory: `apps/admin` (keep "Include files outside the root directory" enabled)
+- Deployment Protection: Vercel Authentication **on**, scope **All Deployments**
+- Environment variable `VITE_PUBLIC_SITE_URL` = the public site URL (not a secret)
+
+The repository root is linked to the public project (`.vercel/`), so deploy the admin with the
+admin project's IDs set for that terminal session only:
+
+```powershell
+$env:VERCEL_ORG_ID = "<orgId from .vercel/project.json>"
+$env:VERCEL_PROJECT_ID = "<admin project ID from the dashboard>"
+npx vercel          # protected preview first; check it, then: npx vercel --prod
+```
+
+Always confirm in a private browser window that the admin URL asks for a Vercel login.
+
 ## Repository layout
 
 ```

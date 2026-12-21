@@ -59,6 +59,22 @@ export const en = {
     gallery: 'Gallery',
     contact: 'Contact',
   },
+  /**
+   * Search-engine descriptions (meta description). They describe what each
+   * page offers – never facts that the Ashram has not yet provided.
+   */
+  seo: {
+    teachings:
+      'Teachings, regular practices and spiritual activities of Sri Devananda Ashram – Divine Life Society.',
+    events:
+      'Upcoming events, festivals and programmes at Sri Devananda Ashram – Divine Life Society.',
+    gallery:
+      'Photographs from Sri Devananda Ashram – Divine Life Society, published with the Ashram’s approval.',
+    contact:
+      'Contact Sri Devananda Ashram – Divine Life Society, and find information about visiting the Ashram.',
+    notFound:
+      'This page could not be found on the Sri Devananda Ashram website. Please return to the homepage.',
+  },
   home: {
     heroEyebrow: 'Welcome to',
     heroSubtitle: 'A short welcome message from the Ashram will appear here.',
@@ -107,7 +123,7 @@ export const en = {
     galleryEyebrow: 'Gallery',
     galleryTitle: 'Moments from the Ashram',
     galleryDescription:
-      'Photographs will be added once they are approved for publication by the Ashram.',
+      'A selection of photographs from the Ashram. More photographs will be added as the Ashram shares them.',
     galleryCta: 'View gallery',
 
     visitEyebrow: 'Contact & Location',
@@ -195,9 +211,19 @@ export const en = {
     body: 'The page you are looking for does not exist or has moved.',
     backHome: 'Return to Home',
   },
+  location: {
+    eyebrow: 'Location',
+    title: 'How to Reach the Ashram',
+    addressHeading: 'Address',
+    mapsListing: 'Listed on Google Maps as',
+    directionsCta: 'Get Directions',
+    newTab: '(opens in a new tab)',
+    mapTitle: 'Map showing the location of the Ashram',
+  },
   footer: {
     contactHeading: 'Contact',
-    contactPlaceholder: 'Address, phone and email to be provided by the Ashram.',
+    locationHeading: 'Location',
+    contactPlaceholder: 'Phone and email details will be updated soon.',
     linksHeading: 'Explore',
     rights: 'All rights reserved.',
   },

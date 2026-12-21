@@ -86,7 +86,7 @@ export function PlaceholderImage({
       {compact ? (
         <span
           aria-hidden="true"
-          className="text-sand-700 mt-1.5 max-w-full px-2 text-center text-[0.6875rem] leading-tight font-semibold sm:mt-2 sm:text-xs"
+          className="text-sand-700 mt-1.5 max-w-full px-2 text-center text-xs leading-tight font-semibold sm:mt-2"
         >
           {label}
         </span>

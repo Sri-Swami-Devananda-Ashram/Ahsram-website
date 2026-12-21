@@ -27,7 +27,7 @@ export function PageHero({
         <nav aria-label={m.nav.breadcrumb}>
           <ol className="text-sand-600 flex items-center justify-center gap-2 text-sm">
             <li>
-              <Link to={path('/')} className="hover:text-primary-700">
+              <Link to={path('/')} className="hover:text-primary-700 -my-3 inline-flex py-3">
                 {m.nav.home}
               </Link>
             </li>

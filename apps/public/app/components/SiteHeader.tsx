@@ -32,7 +32,7 @@ export function SiteHeader() {
             <span className="text-secondary-900 block truncate font-serif text-lg font-semibold sm:text-2xl">
               {m.site.name}
             </span>
-            <span className="text-sand-600 block text-[0.65rem] tracking-[0.18em] uppercase sm:text-xs">
+            <span className="text-sand-600 block text-[0.7rem] tracking-[0.18em] uppercase sm:text-xs">
               {m.site.affiliation}
             </span>
           </span>

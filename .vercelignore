@@ -1,0 +1,20 @@
+# Files that are never uploaded to Vercel by the CLI.
+# Vercel installs dependencies and builds the site itself.
+
+# Dependencies and build output (recreated on Vercel)
+node_modules
+apps/public/build
+apps/public/.react-router
+apps/admin/dist
+*.tsbuildinfo
+
+# Local-only files
+.git
+.vercel
+.vscode
+review
+*.log
+
+# Secrets – never upload environment files
+.env
+.env.*

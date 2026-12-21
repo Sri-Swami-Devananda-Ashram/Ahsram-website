@@ -1,9 +1,13 @@
-import { useI18n } from '@ashram/i18n';
+import { getMessages, useI18n } from '@ashram/i18n';
+import { DEFAULT_LOCALE } from '@ashram/types';
 import { Container, Ornament, buttonClasses } from '@ashram/ui';
 import { Link } from 'react-router';
 import { pageMeta } from '../config/site';
 
-export const meta = () => pageMeta('Page not found');
+export const meta = () => {
+  const m = getMessages(DEFAULT_LOCALE);
+  return pageMeta(m.notFound.title, m.seo.notFound);
+};
 
 export default function NotFound() {
   const { m, path } = useI18n();

@@ -92,7 +92,8 @@ export function TextLink({
     <Link
       to={to}
       className={cn(
-        'group inline-flex items-center gap-2 font-semibold whitespace-nowrap',
+        // -my-2 py-2: 44px touch target without changing the surrounding spacing
+        'group -my-2 inline-flex items-center gap-2 py-2 font-semibold whitespace-nowrap',
         tone === 'dark'
           ? 'text-accent-300 hover:text-accent-200'
           : 'text-primary-700 hover:text-primary-800',

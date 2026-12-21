@@ -17,7 +17,11 @@ import {
 import type { Route } from './+types/root';
 
 export const links: Route.LinksFunction = () => [
+  // Temporary icons (neutral placeholder) – replace the files in /public when the official logo arrives.
+  { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+  { rel: 'manifest', href: '/site.webmanifest' },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {

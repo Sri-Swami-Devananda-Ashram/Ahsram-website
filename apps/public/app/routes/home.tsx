@@ -5,14 +5,16 @@ import {
   Icon,
   Ornament,
   PlaceholderBadge,
-  PlaceholderImage,
   buttonClasses,
   type IconName,
 } from '@ashram/ui';
 import { Link } from 'react-router';
 import { ArchPortrait } from '../components/ArchPortrait';
+import { AshramMap } from '../components/AshramMap';
+import { Photo } from '../components/Photo';
 import { Eyebrow, SectionIntro, TextLink } from '../components/SectionIntro';
-import { pageMeta } from '../config/site';
+import { ASHRAM_LOCATION, pageMeta } from '../config/site';
+import { PHOTOS } from '../content/photos';
 
 export const meta = () => pageMeta();
 
@@ -30,6 +32,13 @@ export default function Home() {
   const pending = m.prototype.imagePending;
 
   const activityIcons: IconName[] = ['book', 'sparkle', 'users'];
+  /** Small gallery tiles are square: each focal point keeps the main subject in view. */
+  const galleryTiles = [
+    { photo: PHOTOS.entrance, position: '62% 50%' },
+    { photo: PHOTOS.shrineDecorated, position: '50% 30%' },
+    { photo: PHOTOS.bookPresentation, position: '42% 50%' },
+    { photo: PHOTOS.swamiPortrait, position: '50% 50%' },
+  ];
 
   return (
     <>
@@ -73,9 +82,10 @@ export default function Home() {
               aria-hidden="true"
               className="border-accent-300/70 absolute inset-0 translate-x-2 translate-y-2 rounded-[2rem] border sm:translate-x-4 sm:translate-y-4"
             />
-            <PlaceholderImage
-              label={img.hero}
-              note={pending}
+            <Photo
+              photo={PHOTOS.shrineMurti}
+              priority
+              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
               className="relative aspect-[4/3] w-full rounded-[2rem] lg:aspect-[4/5]"
             />
           </div>
@@ -104,11 +114,11 @@ export default function Home() {
           <div className="relative">
             <div
               aria-hidden="true"
-              className="bg-accent-100/60 absolute -inset-3 -z-10 -rotate-2 rounded-[2rem] sm:-inset-4"
+              className="bg-accent-100/60 absolute -inset-2 -z-10 -rotate-1 rounded-[2rem] sm:-inset-3 lg:-inset-4 lg:-rotate-2"
             />
-            <PlaceholderImage
-              label={img.ashram}
-              note={pending}
+            <Photo
+              photo={PHOTOS.entrance}
+              sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, 100vw"
               className="aspect-[4/3] w-full rounded-[1.75rem]"
             />
           </div>
@@ -225,6 +235,7 @@ export default function Home() {
           <ArchPortrait
             label={img.swamijiPortrait}
             note={pending}
+            photo={PHOTOS.sadguruPortrait}
             tone="dark"
             className="mx-auto w-56 sm:w-64 md:w-full md:max-w-80"
           />
@@ -273,17 +284,17 @@ export default function Home() {
             action={<TextLink to={path('/gallery')}>{h.galleryCta}</TextLink>}
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            <PlaceholderImage
-              label={img.gallery}
-              note={pending}
-              className="col-span-2 row-span-2 aspect-square sm:aspect-auto"
+            <Photo
+              photo={PHOTOS.utsavam}
+              sizes="(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw"
+              className="col-span-2 row-span-2 aspect-[4/3] sm:aspect-auto"
             />
-            {[1, 2, 3, 4].map((n) => (
-              <PlaceholderImage
-                key={n}
-                label={`${img.galleryShort} ${n}`}
-                note={pending}
-                compact
+            {galleryTiles.map((tile) => (
+              <Photo
+                key={tile.photo.name}
+                photo={tile.photo}
+                position={tile.position}
+                sizes="(min-width: 1280px) 290px, (min-width: 640px) 25vw, 50vw"
                 className="aspect-square"
               />
             ))}
@@ -295,12 +306,7 @@ export default function Home() {
       <section className="pb-16 sm:pb-24">
         <Container>
           <Card className="grid gap-0 overflow-hidden p-0 sm:p-0 lg:grid-cols-2">
-            <PlaceholderImage
-              label={img.map}
-              note={img.mapPending}
-              icon="mapPin"
-              className="aspect-[16/9] rounded-none border-0 lg:aspect-auto lg:min-h-80"
-            />
+            <AshramMap className="aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-80" />
             <div className="p-6 sm:p-10">
               <Eyebrow>{h.visitEyebrow}</Eyebrow>
               <h2 className="mt-2 text-[2rem] leading-tight sm:text-4xl">{h.visitTitle}</h2>
@@ -316,13 +322,23 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   to={path('/contact')}
-                  className={buttonClasses('primary', 'md', 'w-full sm:w-auto')}
+                  className={buttonClasses('primary', 'md', 'w-full whitespace-nowrap sm:w-auto')}
                 >
                   {h.visitCta}
                 </Link>
+                <a
+                  href={ASHRAM_LOCATION.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClasses('outline', 'md', 'w-full whitespace-nowrap sm:w-auto')}
+                >
+                  <Icon name="mapPin" className="size-5" />
+                  {m.location.directionsCta}
+                  <span className="sr-only"> {m.location.newTab}</span>
+                </a>
                 <div>{placeholder}</div>
               </div>
             </div>

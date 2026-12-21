@@ -3,7 +3,10 @@ import { DEFAULT_LOCALE } from '@ashram/types';
 import { ComingSoon } from '../components/ComingSoon';
 import { pageMeta } from '../config/site';
 
-export const meta = () => pageMeta(getMessages(DEFAULT_LOCALE).pages.gallery);
+export const meta = () => {
+  const m = getMessages(DEFAULT_LOCALE);
+  return pageMeta(m.pages.gallery, m.seo.gallery);
+};
 
 /** Version 1 page – design to be shared for review after the homepage. */
 export default function GalleryPage() {
