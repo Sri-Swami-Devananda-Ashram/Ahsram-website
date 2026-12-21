@@ -19,7 +19,7 @@ group.
 npm install          # once, installs everything for all apps and packages
 
 npm run dev:public   # Public website   → http://localhost:5173
-npm run dev:admin    # Admin dashboard  → http://localhost:5174
+npm run dev:admin    # Admin dashboard  → http://localhost:5174/admin/
 ```
 
 Run each in its own terminal to use both at once. The admin prototype accepts **any** email and
@@ -40,60 +40,51 @@ password.
 | `npm run lint`             | ESLint                                                            |
 | `npm run format`           | Format all files with Prettier                                    |
 
-Build output: `apps/public/build/client/` and `apps/admin/dist/` – plain static files that can be
+Build output: `apps/public/build/client/` and `apps/admin/dist/admin/` – plain static files that can be
 uploaded to any static host.
 
-## Deployment (Vercel – public website only)
+## Deployment (Vercel – one project, two services)
 
-The public website is deployed to Vercel as static files. The **admin dashboard is not deployed**
-until secure sign-in exists.
+Both apps deploy as **one Vercel project** using
+[Vercel services](https://vercel.com/docs/services), configured in [`vercel.json`](vercel.json) at
+the repository root:
 
-Configuration lives in [`vercel.json`](vercel.json) at the repository root:
+| Service  | Folder        | Public path | Output                     |
+| -------- | ------------- | ----------- | -------------------------- |
+| `public` | `apps/public` | `/`         | `apps/public/build/client` |
+| `admin`  | `apps/admin`  | `/admin`    | `apps/admin/dist`          |
 
-- `npm ci` at the root (the site needs the shared `packages/`), then `npm run build:public`
-- the fallback page is copied to `404.html`, so unknown addresses show the Ashram's "Page not
-  found" page with a real 404 status
-- only `apps/public/build/client` is published
-- headers: `X-Robots-Tag: noindex, nofollow` while the site shows placeholder content, long-term
-  caching for hashed files in `/assets`, and basic security headers
+- Top-level rewrites send `/admin` and `/admin/…` to `admin`; everything else goes to `public`.
+- Vercel forwards the full path, so the admin is built with Vite `base: '/admin/'` into
+  `dist/admin/`, and its router uses the `/admin` basename. The admin service rewrites unknown
+  `/admin/…` paths to its `index.html` (single-page app).
+- Each service runs `npm ci` at the repository root (the apps need the shared `packages/`).
+- `public`: the fallback page is copied to `404.html`, so unknown addresses show the Ashram's
+  "Page not found" page with a real 404 status.
+- Headers (per service): `X-Robots-Tag: noindex, nofollow`, long-term caching for hashed files in
+  `/assets` and `/admin/assets`, and basic security headers. `robots.txt` disallows `/admin`.
+- No bindings and no environment variables: the apps are static and never call each other. The
+  admin's "View website" link is simply `/` on the same domain.
 
 [`.vercelignore`](.vercelignore) keeps `node_modules`, build output, review screenshots and any
-`.env` files out of the upload. No environment variables are needed.
+`.env` files out of the upload.
 
 Deploy from the repository root with the Vercel CLI (no global install needed):
 
 ```bash
 npx vercel login         # once, sign in through the browser
-npx vercel               # first run: link/create the project (keep the root directory as ./)
-npx vercel --prod        # publish to the project's public .vercel.app address
+npx vercel dev           # run both services together locally
+npx vercel               # preview deployment – check / and /admin
+npx vercel --prod        # publish
 ```
 
-**Before the official launch:** remove the `X-Robots-Tag` header from `vercel.json` and review
-`apps/public/public/robots.txt`, so search engines can index the site.
+**Warning – admin sign-in:** the admin prototype accepts **any** email and password and shows
+sample data only. On this shared project it is reachable at `/admin` by anyone who has the link
+unless Vercel Deployment Protection covers the deployment. Add real authentication before real
+data is connected.
 
-### Admin dashboard review deployment (private)
-
-The admin prototype accepts any credentials, so it may only be deployed behind **Vercel
-Deployment Protection**. It is a separate Vercel project, `sri-devananda-ashram-admin`, configured
-by [`apps/admin/vercel.json`](apps/admin/vercel.json) (install and build at the repository root,
-publish `dist`, every route rewritten to `index.html`, `noindex` and security headers).
-
-Project settings in the Vercel dashboard, set **before** the first deployment:
-
-- Root Directory: `apps/admin` (keep "Include files outside the root directory" enabled)
-- Deployment Protection: Vercel Authentication **on**, scope **All Deployments**
-- Environment variable `VITE_PUBLIC_SITE_URL` = the public site URL (not a secret)
-
-The repository root is linked to the public project (`.vercel/`), so deploy the admin with the
-admin project's IDs set for that terminal session only:
-
-```powershell
-$env:VERCEL_ORG_ID = "<orgId from .vercel/project.json>"
-$env:VERCEL_PROJECT_ID = "<admin project ID from the dashboard>"
-npx vercel          # protected preview first; check it, then: npx vercel --prod
-```
-
-Always confirm in a private browser window that the admin URL asks for a Vercel login.
+**Before the official launch:** remove the `X-Robots-Tag` header from the `public` service in
+`vercel.json` and review `apps/public/public/robots.txt`, so search engines can index the site.
 
 ## Repository layout
 

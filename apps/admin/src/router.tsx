@@ -14,24 +14,30 @@ async function requireUser() {
   return { user };
 }
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
+    {
+      path: '/login',
+      loader: async () => ((await data.auth.getCurrentUser()) ? redirect('/') : null),
+      element: <LoginPage />,
+    },
+    {
+      id: 'admin',
+      path: '/',
+      loader: requireUser,
+      element: <AdminLayout />,
+      children: [
+        { index: true, loader: dashboardLoader, element: <DashboardPage /> },
+        ...ADMIN_NAV.filter((item) => item.planned).map((item) => ({
+          path: item.path.slice(1),
+          element: <ComingSoonPage item={item} />,
+        })),
+        { path: '*', element: <NotFoundPage /> },
+      ],
+    },
+  ],
   {
-    path: '/login',
-    loader: async () => ((await data.auth.getCurrentUser()) ? redirect('/') : null),
-    element: <LoginPage />,
+    // Mounted under /admin (Vite `base`); BASE_URL is "/admin/".
+    basename: import.meta.env.BASE_URL.replace(/\/$/, ''),
   },
-  {
-    id: 'admin',
-    path: '/',
-    loader: requireUser,
-    element: <AdminLayout />,
-    children: [
-      { index: true, loader: dashboardLoader, element: <DashboardPage /> },
-      ...ADMIN_NAV.filter((item) => item.planned).map((item) => ({
-        path: item.path.slice(1),
-        element: <ComingSoonPage item={item} />,
-      })),
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
-]);
+);

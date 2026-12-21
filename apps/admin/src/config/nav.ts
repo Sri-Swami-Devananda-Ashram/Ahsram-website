@@ -9,12 +9,13 @@ export const PROTOTYPE = {
 
 /**
  * Address of the public website, for "View website" links.
- * Set VITE_PUBLIC_SITE_URL when deploying; locally it defaults to the public
- * dev server on the same host (so it also works when previewing on a phone).
+ * Deployed, both apps share one domain (public at /, admin at /admin), so it is "/".
+ * In local development the public site runs on its own dev server on the same host
+ * (so it also works when previewing on a phone). VITE_PUBLIC_SITE_URL overrides both.
  */
 export const PUBLIC_SITE_URL =
   (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined) ??
-  `${window.location.protocol}//${window.location.hostname}:5173`;
+  (import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:5173` : '/');
 
 export interface AdminNavItem {
   path: string;
