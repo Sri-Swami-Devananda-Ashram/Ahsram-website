@@ -1,8 +1,11 @@
 import { createDataClient } from '@ashram/data';
 
-/**
- * The admin app's single data client.
- * Version 1: in-memory mock data and prototype login.
- * Later: Supabase – only @ashram/data changes, not the pages.
- */
-export const data = createDataClient();
+const url = import.meta.env.VITE_PUBLIC_SUPABASE_URL as string | undefined;
+const publishableKey = import.meta.env.VITE_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
+// Stop here rather than fall back to the prototype login.
+if (!url || !publishableKey) {
+  throw new Error('Supabase settings are missing. Check apps/admin/.env.local.');
+}
+
+export const data = createDataClient({ url, publishableKey });

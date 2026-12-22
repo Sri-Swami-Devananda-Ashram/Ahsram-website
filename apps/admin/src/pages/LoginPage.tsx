@@ -1,5 +1,5 @@
 import { useI18n } from '@ashram/i18n';
-import { Button, Card, LogoPlaceholder, Ornament, PlaceholderNotice } from '@ashram/ui';
+import { Button, Card, LogoPlaceholder, Ornament } from '@ashram/ui';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { data } from '../lib/data';
@@ -75,11 +75,6 @@ export function LoginPage() {
             </Button>
           </form>
         </Card>
-
-        <PlaceholderNotice className="mt-6">
-          Prototype login: any email and password are accepted. Real, secure sign-in will be added
-          with the backend in a later version.
-        </PlaceholderNotice>
       </div>
     </main>
   );

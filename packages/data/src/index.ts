@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import {
   mockAuth,
   mockContent,
@@ -13,6 +14,7 @@ import type {
   EnquiryRepository,
   GalleryRepository,
 } from './repositories';
+import { createSupabaseAuth } from './supabase/auth';
 
 export type * from './repositories';
 export type * from './payments';
@@ -29,18 +31,21 @@ export interface DataClient {
   payments: PaymentGateway;
 }
 
-/**
- * Single entry point for all data access.
- * Version 1: mock implementations.
- * Later: `createSupabaseClient(env)` returning the same DataClient shape.
- */
-export function createDataClient(): DataClient {
+export interface SupabaseConfig {
+  url: string;
+  publishableKey: string;
+}
+
+/** Real sign-in when Supabase settings are given; other data is still sample data. */
+export function createDataClient(config?: SupabaseConfig): DataClient {
   return {
     content: mockContent,
     gallery: mockGallery,
     enquiries: mockEnquiries,
     donations: mockDonations,
-    auth: mockAuth,
+    auth: config
+      ? createSupabaseAuth(createClient(config.url, config.publishableKey))
+      : mockAuth,
     payments: paymentsDisabled,
   };
 }
