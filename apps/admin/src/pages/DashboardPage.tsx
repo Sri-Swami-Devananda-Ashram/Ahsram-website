@@ -6,6 +6,7 @@ import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
 import { PUBLIC_SITE_URL } from '../config/nav';
 import { announcementState, announcementStateStyle } from '../lib/announcementState';
 import { data } from '../lib/data';
+import { formatIndiaDate, formatIndiaTime } from '../lib/indiaTime';
 import type { AdminUser } from '@ashram/types';
 
 export async function loader() {
@@ -16,7 +17,8 @@ export async function loader() {
     data.content.listAnnouncements({ limit: 5 }).catch(() => null),
     data.gallery.listAlbums(),
     data.content.listSitePages(),
-    data.enquiries.list(),
+    // Real data from Supabase, as above.
+    data.enquiries.list().catch(() => null),
   ]);
   return { events, schedule, announcements, albums, pages, messages };
 }
@@ -73,7 +75,8 @@ export function DashboardPage() {
   const { events, schedule, announcements, albums, pages, messages } =
     useLoaderData<typeof loader>();
 
-  const newMessages = messages.filter((msg) => !msg.handled);
+  const newMessageCount = messages?.filter((msg) => !msg.handled).length ?? null;
+  const recentMessages = messages?.slice(0, 5) ?? [];
   const publishedPages = pages.filter((p) => p.contentStatus === 'published').length;
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -82,7 +85,13 @@ export function DashboardPage() {
     year: 'numeric',
   });
 
-  const stats: { label: string; value: number; hint: string; icon: IconName; to: string }[] = [
+  const stats: {
+    label: string;
+    value: number | string;
+    hint: string;
+    icon: IconName;
+    to: string;
+  }[] = [
     {
       label: 'Upcoming events',
       value: events.filter((e) => e.status === 'published').length,
@@ -106,8 +115,8 @@ export function DashboardPage() {
     },
     {
       label: 'New messages',
-      value: newMessages.length,
-      hint: 'Awaiting reply',
+      value: newMessageCount ?? '–',
+      hint: newMessageCount === null ? 'Could not load' : 'Awaiting reply',
       icon: 'inbox',
       to: '/messages?tab=messages',
     },
@@ -224,30 +233,49 @@ export function DashboardPage() {
             title="Recent messages"
             action={<PanelLink to="/messages?tab=messages">Open inbox</PanelLink>}
           >
-            <ul className="divide-sand-200 divide-y">
-              {messages.map((msg) => (
-                <li key={msg.id} className="flex items-center gap-3 py-3">
-                  <span className="bg-sand-100 text-sand-700 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                    {msg.name
-                      .split(' ')
-                      .map((p) => p[0])
-                      .join('')
-                      .slice(0, 2)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sand-900 truncate font-semibold">{msg.name}</p>
-                    <p className="text-sand-600 truncate text-sm">{msg.subject}</p>
-                  </div>
-                  {!msg.handled && (
+            {messages === null ? (
+              <p className="text-secondary-700 text-sm">Messages could not be loaded.</p>
+            ) : messages.length === 0 ? (
+              <p className="text-sand-600 text-sm">No messages yet.</p>
+            ) : (
+              <ul className="divide-sand-200 divide-y">
+                {recentMessages.map((msg) => (
+                  <li key={msg.id} className="flex items-center gap-3 py-3">
                     <span
-                      role="img"
-                      className="bg-primary-600 size-2.5 shrink-0 rounded-full"
-                      aria-label="New"
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
+                      aria-hidden="true"
+                      className="bg-sand-100 text-sand-700 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold uppercase"
+                    >
+                      {msg.name
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .map((p) => p[0])
+                        .join('')
+                        .slice(0, 2)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sand-900 truncate font-semibold">{msg.name}</p>
+                      <p className="text-sand-600 truncate text-sm">
+                        {msg.subject.trim() || '(No subject)'}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <time
+                        dateTime={msg.createdAt}
+                        title={formatIndiaTime(msg.createdAt)}
+                        className="text-sand-600 text-xs whitespace-nowrap"
+                      >
+                        {formatIndiaDate(msg.createdAt)}
+                      </time>
+                      {!msg.handled && (
+                        <span className="border-primary-200 bg-primary-50 text-primary-800 rounded-full border px-2 py-0.5 text-xs font-semibold">
+                          New
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Panel>
 
           {/* Announcements */}
@@ -311,8 +339,8 @@ export function DashboardPage() {
       </Panel>
 
       <PlaceholderNotice className="mt-6">
-        All names, figures and entries on this page are generic sample data for the prototype. They
-        are not Ashram records.
+        Messages and announcements are live. All other names, figures and entries on this page are
+        generic sample data for the prototype. They are not Ashram records.
       </PlaceholderNotice>
     </div>
   );

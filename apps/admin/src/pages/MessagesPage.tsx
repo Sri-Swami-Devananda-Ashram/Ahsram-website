@@ -1,7 +1,8 @@
-import { Card, Icon, Ornament, PlaceholderBadge, cn, type IconName } from '@ashram/ui';
+import { Icon, cn, type IconName } from '@ashram/ui';
 import { useRef, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { AnnouncementsTab } from '../components/announcements/AnnouncementsTab';
+import { MessagesTab } from '../components/messages/MessagesTab';
 import { ADMIN_NAV } from '../config/nav';
 
 const TABS = [
@@ -11,25 +12,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
-function MessagesComingSoon() {
-  return (
-    <Card className="text-center">
-      <span className="bg-primary-50 text-primary-700 mx-auto inline-flex size-14 items-center justify-center rounded-full">
-        <Icon name="inbox" className="size-7" />
-      </span>
-      <Ornament className="my-5" />
-      <p className="text-sand-800 text-lg">
-        Read and respond to messages sent through the website’s contact form.
-      </p>
-      <p className="text-sand-600 mt-3 text-sm">
-        This part of the section will be shared for review in a later round.
-      </p>
-      <PlaceholderBadge className="mt-5">Planned</PlaceholderBadge>
-    </Card>
-  );
-}
-
-/** /messages – Announcements (working) and the contact-form inbox (planned). */
+/** /messages – Announcements and the contact-form inbox. */
 export function MessagesPage() {
   const item = ADMIN_NAV.find((n) => n.path === '/messages');
   const [params, setParams] = useSearchParams();
@@ -93,11 +76,6 @@ export function MessagesPage() {
             >
               <Icon name={tab.icon} className="size-4" />
               {tab.label}
-              {tab.id === 'messages' && (
-                <span className="text-accent-800 bg-accent-50 rounded-full px-2 py-0.5 text-[0.65rem] tracking-wide uppercase">
-                  Soon
-                </span>
-              )}
             </button>
           );
         })}
@@ -109,7 +87,7 @@ export function MessagesPage() {
         aria-labelledby={`tab-${active}`}
         className="pt-6 focus:outline-none"
       >
-        {active === 'announcements' ? <AnnouncementsTab /> : <MessagesComingSoon />}
+        {active === 'announcements' ? <AnnouncementsTab /> : <MessagesTab />}
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import type {
 } from './repositories';
 import { createSupabaseAnnouncements } from './supabase/announcements';
 import { createSupabaseAuth } from './supabase/auth';
+import { createSupabaseEnquiries } from './supabase/enquiries';
 
 export type * from './repositories';
 export type * from './payments';
@@ -38,8 +39,8 @@ export interface SupabaseConfig {
 }
 
 /**
- * With Supabase settings, sign-in and announcements are real; everything else
- * (events, schedule, pages, gallery, enquiries) is still sample data.
+ * With Supabase settings, sign-in, announcements and enquiries are real; everything
+ * else (events, schedule, pages, gallery) is still sample data.
  */
 export function createDataClient(config?: SupabaseConfig): DataClient {
   // One Supabase client for the whole app, shared by every real repository.
@@ -47,7 +48,7 @@ export function createDataClient(config?: SupabaseConfig): DataClient {
   return {
     content: supabase ? { ...mockContent, ...createSupabaseAnnouncements(supabase) } : mockContent,
     gallery: mockGallery,
-    enquiries: mockEnquiries,
+    enquiries: supabase ? createSupabaseEnquiries(supabase) : mockEnquiries,
     donations: mockDonations,
     auth: supabase ? createSupabaseAuth(supabase) : mockAuth,
     payments: paymentsDisabled,
