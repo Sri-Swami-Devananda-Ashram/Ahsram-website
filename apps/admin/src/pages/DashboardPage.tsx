@@ -4,6 +4,7 @@ import { Card, Icon, PlaceholderBadge, PlaceholderNotice, cn, type IconName } fr
 import type { ReactNode } from 'react';
 import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
 import { PUBLIC_SITE_URL } from '../config/nav';
+import { announcementState, announcementStateStyle } from '../lib/announcementState';
 import { data } from '../lib/data';
 import type { AdminUser } from '@ashram/types';
 
@@ -11,7 +12,8 @@ export async function loader() {
   const [events, schedule, announcements, albums, pages, messages] = await Promise.all([
     data.content.listEvents(),
     data.content.listSchedule(),
-    data.content.listAnnouncements(),
+    // Real data from Supabase: a failure here should not take down the whole overview.
+    data.content.listAnnouncements({ limit: 5 }).catch(() => null),
     data.gallery.listAlbums(),
     data.content.listSitePages(),
     data.enquiries.list(),
@@ -107,7 +109,7 @@ export function DashboardPage() {
       value: newMessages.length,
       hint: 'Awaiting reply',
       icon: 'inbox',
-      to: '/messages',
+      to: '/messages?tab=messages',
     },
   ];
 
@@ -218,7 +220,10 @@ export function DashboardPage() {
 
         <div className="grid gap-4 sm:gap-6">
           {/* Messages */}
-          <Panel title="Recent messages" action={<PanelLink to="/messages">Open inbox</PanelLink>}>
+          <Panel
+            title="Recent messages"
+            action={<PanelLink to="/messages?tab=messages">Open inbox</PanelLink>}
+          >
             <ul className="divide-sand-200 divide-y">
               {messages.map((msg) => (
                 <li key={msg.id} className="flex items-center gap-3 py-3">
@@ -247,23 +252,30 @@ export function DashboardPage() {
 
           {/* Announcements */}
           <Panel title="Announcements" action={<PanelLink to="/messages">Manage</PanelLink>}>
-            <ul className="space-y-2">
-              {announcements.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3">
-                  <span className="text-sand-900 truncate">{t(a.title)}</span>
-                  <span
-                    className={cn(
-                      'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize',
-                      a.status === 'published'
-                        ? 'bg-emerald-50 text-emerald-800'
-                        : 'bg-sand-100 text-sand-700',
-                    )}
-                  >
-                    {a.status === 'published' ? 'Live' : a.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {announcements === null ? (
+              <p className="text-secondary-700 text-sm">Announcements could not be loaded.</p>
+            ) : announcements.length === 0 ? (
+              <p className="text-sand-600 text-sm">No announcements yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {announcements.map((a) => {
+                  const s = announcementStateStyle[announcementState(a)];
+                  return (
+                    <li key={a.id} className="flex items-center justify-between gap-3">
+                      <span className="text-sand-900 truncate">{t(a.title)}</span>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                          s.className,
+                        )}
+                      >
+                        {s.label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </Panel>
         </div>
       </div>

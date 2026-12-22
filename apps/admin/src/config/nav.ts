@@ -72,6 +72,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: 'inbox',
     description:
       'Post announcements shown on the website, and read and respond to messages sent through the contact form.',
-    planned: true,
+    // Built: announcements. The messages tab inside the page is still planned.
   },
 ];

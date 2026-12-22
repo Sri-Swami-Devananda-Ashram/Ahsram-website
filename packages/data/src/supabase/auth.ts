@@ -72,5 +72,34 @@ export function createSupabaseAuth(supabase: SupabaseClient): AuthService {
     async signOut() {
       await supabase.auth.signOut();
     },
+
+    async requestPasswordReset(email, redirectTo) {
+      if (!email.trim()) throw new Error('Please enter your email address.');
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      if (error) {
+        throw new Error(
+          error.status === 429
+            ? 'Too many requests. Please wait a few minutes and try again.'
+            : 'Could not send the reset email. Please try again.',
+        );
+      }
+    },
+
+    async updatePassword(password) {
+      if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+      const { error } = await supabase.auth.updateUser({ password });
+      if (!error) return;
+      switch (error.code) {
+        case 'same_password':
+          throw new Error('Please choose a password different from your current one.');
+        case 'weak_password':
+          throw new Error('This password is too weak. Please choose a stronger one.');
+        case 'session_not_found':
+        case 'session_expired':
+          throw new Error('This link is invalid or has expired. Please request a new one.');
+        default:
+          throw new Error('Could not update your password. Please try again.');
+      }
+    },
   };
 }
