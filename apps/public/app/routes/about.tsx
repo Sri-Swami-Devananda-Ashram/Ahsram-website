@@ -16,7 +16,7 @@ import { ArchPortrait } from '../components/ArchPortrait';
 import { Photo } from '../components/Photo';
 import { PageHero } from '../components/PageHero';
 import { Eyebrow, SectionIntro } from '../components/SectionIntro';
-import { pageMeta } from '../config/site';
+import { VISIT_CTA_PATH, pageMeta } from '../config/site';
 import { PHOTOS } from '../content/photos';
 
 export const meta = () => {
@@ -338,7 +338,7 @@ export default function AboutPage() {
           <p className="text-sand-700 text-lg">{a.closingBody}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
-              to={path('/contact')}
+              to={path(VISIT_CTA_PATH)}
               className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}
             >
               {a.closingPrimary}

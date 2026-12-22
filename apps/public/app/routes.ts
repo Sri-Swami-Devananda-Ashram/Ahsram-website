@@ -1,7 +1,7 @@
 import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
 
 /**
- * Public site routes – Version 1 scope (six pages).
+ * Public site routes – Version 1 scope (six pages, plus the Plan a Visit form).
  *
  * - Daily programme timings are part of "Events & Programs".
  * - Donate is intentionally NOT included until payment integration and
@@ -19,6 +19,7 @@ export default [
     route('events', 'routes/events.tsx'),
     route('gallery', 'routes/gallery.tsx'),
     route('contact', 'routes/contact.tsx'),
+    route('plan-visit', 'routes/plan-visit.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),
 ] satisfies RouteConfig;

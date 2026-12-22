@@ -24,6 +24,14 @@ export default tseslint.config(
     },
   },
   {
+    // Vercel serverless functions (plain JS, run on Node).
+    files: ['apps/*/api/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: { ...globals.node },
+    },
+  },
+  {
     // Fast-refresh safety for the admin SPA (React Router framework files
     // in apps/public intentionally export meta/links alongside components).
     files: ['apps/admin/src/**/*.tsx'],

@@ -13,7 +13,7 @@ import { ArchPortrait } from '../components/ArchPortrait';
 import { AshramMap } from '../components/AshramMap';
 import { Photo } from '../components/Photo';
 import { Eyebrow, SectionIntro, TextLink } from '../components/SectionIntro';
-import { ASHRAM_LOCATION, pageMeta } from '../config/site';
+import { ASHRAM_LOCATION, VISIT_CTA_PATH, pageMeta } from '../config/site';
 import { PHOTOS } from '../content/photos';
 
 export const meta = () => pageMeta();
@@ -62,7 +62,7 @@ export default function Home() {
             <div className="mt-3">{placeholder}</div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
               <Link
-                to={path('/contact')}
+                to={path(VISIT_CTA_PATH)}
                 className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}
               >
                 {h.heroPrimaryCta}

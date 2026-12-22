@@ -58,6 +58,7 @@ export const en = {
     events: 'Events & Programs',
     gallery: 'Gallery',
     contact: 'Contact',
+    planVisit: 'Plan a Visit',
   },
   /**
    * Search-engine descriptions (meta description). They describe what each
@@ -72,6 +73,8 @@ export const en = {
       'Photographs from Sri Devananda Ashram – Divine Life Society, published with the Ashram’s approval.',
     contact:
       'Contact Sri Devananda Ashram – Divine Life Society, and find information about visiting the Ashram.',
+    planVisit:
+      'Let Sri Devananda Ashram – Divine Life Society know when you would like to visit, and the Ashram will get back to you.',
     notFound:
       'This page could not be found on the Sri Devananda Ashram website. Please return to the homepage.',
   },
@@ -205,6 +208,48 @@ export const en = {
     title: 'This page is being prepared',
     body: 'The design of this page will be shared for review next. Content will be added once provided by the Ashram.',
     backHome: 'Return to Home',
+  },
+  planVisit: {
+    heroIntro:
+      'Let the Ashram know when you would like to come. Someone from the Ashram will contact you to confirm your visit.',
+    formTitle: 'Your visit',
+    requiredNote: 'Fields marked * are required.',
+    required: '*',
+    optional: '(optional)',
+    name: 'Your name',
+    phone: 'Phone number',
+    phoneHint: 'With country code if you are outside India, e.g. +44 7700 900123.',
+    email: 'Email',
+    visitDate: 'Date of visit',
+    visitors: 'Number of visitors',
+    purpose: 'Purpose of visit',
+    purposeChoose: 'Please choose…',
+    purposes: {
+      darshan: 'Darshan',
+      satsang: 'Satsang',
+      event: 'Event or festival',
+      stay: 'Stay at the Ashram',
+      other: 'Other',
+    },
+    message: 'Message',
+    messageHint: 'Anything the Ashram should know, such as arrival time or special needs.',
+    submit: 'Send request',
+    sending: 'Sending…',
+    errorSummary: 'Please check the highlighted fields.',
+    errorSend: 'Your request could not be sent. Please try again in a moment.',
+    errors: {
+      name: 'Please enter your name.',
+      phone: 'Please enter a valid phone number (10 to 15 digits).',
+      email: 'Please enter a valid email address.',
+      visit_date: 'Please choose a date from today up to 180 days ahead.',
+      visitors: 'Please enter between 1 and 100 visitors.',
+      purpose: 'Please choose the purpose of your visit.',
+      message: 'Please keep the message under 1000 characters.',
+    },
+    successTitle: 'Thank you',
+    successBody:
+      'Your request has been sent. Someone from the Ashram will contact you to confirm your visit.',
+    sendAnother: 'Send another request',
   },
   notFound: {
     title: 'Page not found',
