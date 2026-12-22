@@ -76,4 +76,15 @@ export const mockAuth: AuthService = {
   async signOut() {
     sessionStorage.removeItem(SESSION_KEY);
   },
+  async requestPasswordReset(email) {
+    if (!email.trim()) throw new Error('Please enter your email address.');
+    // Prototype: no email is sent.
+  },
+  async updatePassword(password) {
+    if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+    if (!(await mockAuth.getCurrentUser())) {
+      throw new Error('This link is invalid or has expired. Please request a new one.');
+    }
+    // Prototype: passwords are not stored.
+  },
 };

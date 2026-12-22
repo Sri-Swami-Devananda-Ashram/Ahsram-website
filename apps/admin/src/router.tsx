@@ -4,8 +4,10 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { data } from './lib/data';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { DashboardPage, loader as dashboardLoader } from './pages/DashboardPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ResetPasswordPage, loader as resetPasswordLoader } from './pages/ResetPasswordPage';
 
 /** Every route under the admin layout requires a signed-in user. */
 async function requireUser() {
@@ -20,6 +22,13 @@ export const router = createBrowserRouter(
       path: '/login',
       loader: async () => ((await data.auth.getCurrentUser()) ? redirect('/') : null),
       element: <LoginPage />,
+    },
+    // Password pages sit outside the protected layout.
+    { path: '/forgot-password', element: <ForgotPasswordPage /> },
+    {
+      path: '/reset-password',
+      loader: resetPasswordLoader,
+      element: <ResetPasswordPage />,
     },
     {
       id: 'admin',

@@ -49,4 +49,8 @@ export interface AuthService {
   getCurrentUser(): Promise<AdminUser | null>;
   signIn(email: string, password: string): Promise<AdminUser>;
   signOut(): Promise<void>;
+  /** Emails a reset link that returns to `redirectTo`. Never reveals whether the account exists. */
+  requestPasswordReset(email: string, redirectTo: string): Promise<void>;
+  /** Sets a new password for the signed-in user (including a reset-link session). */
+  updatePassword(password: string): Promise<void>;
 }
