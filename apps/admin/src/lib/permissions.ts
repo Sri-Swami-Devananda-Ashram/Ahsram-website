@@ -7,3 +7,8 @@ import type { AdminUser } from '@ashram/types';
 export function canEditContent(user: AdminUser): boolean {
   return user.role === 'super_admin' || user.role === 'editor';
 }
+
+/** Roles that may read, mark and delete contact-form messages (same as the enquiries RLS). */
+export function canManageMessages(user: AdminUser): boolean {
+  return user.role === 'super_admin' || user.role === 'editor';
+}

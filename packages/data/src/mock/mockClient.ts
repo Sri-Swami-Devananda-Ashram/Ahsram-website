@@ -1,5 +1,6 @@
-import type { AdminUser, Announcement } from '@ashram/types';
+import type { AdminUser, Announcement, Enquiry } from '@ashram/types';
 import { NO_ROW_CHANGED, validateAnnouncement } from '../announcements';
+import { NO_ENQUIRY_CHANGED, validateEnquiry } from '../enquiries';
 import type {
   AnnouncementInput,
   AuthService,
@@ -82,10 +83,23 @@ export const mockGallery: GalleryRepository = {
   listPhotos: async () => [],
 };
 
+/** In-memory copy so changes last until the page is reloaded. */
+let enquiries: Enquiry[] = [...sampleEnquiries];
+
 export const mockEnquiries: EnquiryRepository = {
-  list: async () => sampleEnquiries,
-  submit: async () => {
-    /* Prototype: enquiries are not stored. */
+  list: async () => [...enquiries].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  async submit(input) {
+    validateEnquiry(input);
+    /* Prototype: submitted enquiries are not stored. */
+  },
+  async setHandled(id, handled) {
+    if (!enquiries.some((e) => e.id === id)) throw new Error(NO_ENQUIRY_CHANGED);
+    const updatedAt = new Date().toISOString();
+    enquiries = enquiries.map((e) => (e.id === id ? { ...e, handled, updatedAt } : e));
+  },
+  async delete(id) {
+    if (!enquiries.some((e) => e.id === id)) throw new Error(NO_ENQUIRY_CHANGED);
+    enquiries = enquiries.filter((e) => e.id !== id);
   },
 };
 

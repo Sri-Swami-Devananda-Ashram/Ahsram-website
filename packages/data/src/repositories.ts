@@ -54,9 +54,17 @@ export interface GalleryRepository {
   listPhotos(albumId: string): Promise<GalleryPhoto[]>;
 }
 
+export type EnquiryInput = Pick<Enquiry, 'name' | 'email' | 'phone' | 'subject' | 'message'>;
+
 export interface EnquiryRepository {
+  /** Newest first. */
   list(): Promise<Enquiry[]>;
-  submit(input: Pick<Enquiry, 'name' | 'email' | 'phone' | 'subject' | 'message'>): Promise<void>;
+  /** Visitors may only insert, so this never reads the new row back. */
+  submit(input: EnquiryInput): Promise<void>;
+  /** Throws when no row was changed (missing, or not allowed by RLS). */
+  setHandled(id: string, handled: boolean): Promise<void>;
+  /** Throws when no row was deleted (missing, or not allowed by RLS). */
+  delete(id: string): Promise<void>;
 }
 
 export interface DonationRepository {

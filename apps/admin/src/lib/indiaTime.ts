@@ -33,3 +33,15 @@ const formatter = new Intl.DateTimeFormat('en-IN', {
 export function formatIndiaTime(iso: string): string {
   return `${formatter.format(new Date(iso))} IST`;
 }
+
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** "1 Jan 2027" – the calendar date in India. */
+export function formatIndiaDate(iso: string): string {
+  return dateFormatter.format(new Date(iso));
+}
