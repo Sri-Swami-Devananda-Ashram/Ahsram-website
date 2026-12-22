@@ -6,6 +6,7 @@ import { ComingSoonPage } from './pages/ComingSoonPage';
 import { DashboardPage, loader as dashboardLoader } from './pages/DashboardPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
+import { MessagesPage } from './pages/MessagesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ResetPasswordPage, loader as resetPasswordLoader } from './pages/ResetPasswordPage';
 
@@ -37,6 +38,7 @@ export const router = createBrowserRouter(
       element: <AdminLayout />,
       children: [
         { index: true, loader: dashboardLoader, element: <DashboardPage /> },
+        { path: 'messages', element: <MessagesPage /> },
         ...ADMIN_NAV.filter((item) => item.planned).map((item) => ({
           path: item.path.slice(1),
           element: <ComingSoonPage item={item} />,

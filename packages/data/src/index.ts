@@ -14,6 +14,7 @@ import type {
   EnquiryRepository,
   GalleryRepository,
 } from './repositories';
+import { createSupabaseAnnouncements } from './supabase/announcements';
 import { createSupabaseAuth } from './supabase/auth';
 
 export type * from './repositories';
@@ -36,16 +37,19 @@ export interface SupabaseConfig {
   publishableKey: string;
 }
 
-/** Real sign-in when Supabase settings are given; other data is still sample data. */
+/**
+ * With Supabase settings, sign-in and announcements are real; everything else
+ * (events, schedule, pages, gallery, enquiries) is still sample data.
+ */
 export function createDataClient(config?: SupabaseConfig): DataClient {
+  // One Supabase client for the whole app, shared by every real repository.
+  const supabase = config ? createClient(config.url, config.publishableKey) : null;
   return {
-    content: mockContent,
+    content: supabase ? { ...mockContent, ...createSupabaseAnnouncements(supabase) } : mockContent,
     gallery: mockGallery,
     enquiries: mockEnquiries,
     donations: mockDonations,
-    auth: config
-      ? createSupabaseAuth(createClient(config.url, config.publishableKey))
-      : mockAuth,
+    auth: supabase ? createSupabaseAuth(supabase) : mockAuth,
     payments: paymentsDisabled,
   };
 }

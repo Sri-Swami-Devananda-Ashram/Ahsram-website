@@ -1,5 +1,7 @@
-import type { AdminUser } from '@ashram/types';
+import type { AdminUser, Announcement } from '@ashram/types';
+import { NO_ROW_CHANGED, validateAnnouncement } from '../announcements';
 import type {
+  AnnouncementInput,
   AuthService,
   ContentRepository,
   DonationRepository,
@@ -23,11 +25,55 @@ function applyOptions<T extends { status: string }>(items: T[], options?: ListOp
   return result;
 }
 
+/** In-memory copy so edits last until the page is reloaded. */
+let announcements: Announcement[] = [...sampleAnnouncements];
+
+/** Mock rows keep `undefined` for an empty date, like rows read from Supabase. */
+function applyAnnouncementInput(record: Announcement, changes: Partial<AnnouncementInput>) {
+  const { publishFrom, publishUntil, ...rest } = changes;
+  const next: Announcement = { ...record, ...rest, updatedAt: new Date().toISOString() };
+  if (publishFrom !== undefined) next.publishFrom = publishFrom ?? undefined;
+  if (publishUntil !== undefined) next.publishUntil = publishUntil ?? undefined;
+  return next;
+}
+
 export const mockContent: ContentRepository = {
   listEvents: async (o) => applyOptions(sampleEvents, o),
   getEventBySlug: async (slug) => sampleEvents.find((e) => e.slug === slug) ?? null,
   listSchedule: async (o) => applyOptions(sampleSchedule, o),
-  listAnnouncements: async (o) => applyOptions(sampleAnnouncements, o),
+  listAnnouncements: async (o) =>
+    applyOptions(
+      [...announcements].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      o,
+    ),
+  async createAnnouncement(input) {
+    validateAnnouncement(input);
+    const now = new Date().toISOString();
+    const base: Announcement = {
+      id: crypto.randomUUID(),
+      title: input.title,
+      body: input.body,
+      status: input.status,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const created = applyAnnouncementInput(base, input);
+    announcements = [created, ...announcements];
+    return created;
+  },
+  async updateAnnouncement(id, changes) {
+    validateAnnouncement(changes);
+    const existing = announcements.find((a) => a.id === id);
+    if (!existing) throw new Error(NO_ROW_CHANGED);
+    const updated = applyAnnouncementInput(existing, changes);
+    validateAnnouncement(updated);
+    announcements = announcements.map((a) => (a.id === id ? updated : a));
+    return updated;
+  },
+  async deleteAnnouncement(id) {
+    if (!announcements.some((a) => a.id === id)) throw new Error(NO_ROW_CHANGED);
+    announcements = announcements.filter((a) => a.id !== id);
+  },
   listSitePages: async () => sampleSitePages,
 };
 
