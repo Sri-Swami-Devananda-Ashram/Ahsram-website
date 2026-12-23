@@ -1,4 +1,11 @@
-import type { AdminUser, Announcement, AshramEvent, Enquiry, ScheduleEntry } from '@ashram/types';
+import type {
+  AdminUser,
+  Announcement,
+  AshramEvent,
+  Enquiry,
+  ScheduleEntry,
+  VisitRequest,
+} from '@ashram/types';
 import { NO_ROW_CHANGED, validateAnnouncement } from '../announcements';
 import { NO_ENQUIRY_CHANGED, validateEnquiry } from '../enquiries';
 import { NO_EVENT_CHANGED, SLUG_TAKEN, validateEvent } from '../events';
@@ -12,8 +19,10 @@ import type {
   GalleryRepository,
   ListOptions,
   ScheduleEntryInput,
+  VisitRequestRepository,
 } from '../repositories';
 import { NO_SCHEDULE_CHANGED, validateScheduleEntry } from '../schedule';
+import { NO_VISIT_REQUEST_CHANGED, validateVisitStatus } from '../visitRequests';
 import {
   sampleAlbums,
   sampleAnnouncements,
@@ -22,6 +31,7 @@ import {
   sampleEvents,
   sampleSchedule,
   sampleSitePages,
+  sampleVisitRequests,
 } from './mockData';
 
 function applyOptions<T extends { status: string }>(items: T[], options?: ListOptions): T[] {
@@ -204,6 +214,25 @@ export const mockEnquiries: EnquiryRepository = {
   async delete(id) {
     if (!enquiries.some((e) => e.id === id)) throw new Error(NO_ENQUIRY_CHANGED);
     enquiries = enquiries.filter((e) => e.id !== id);
+  },
+};
+
+/** In-memory copy so changes last until the page is reloaded. */
+let visitRequests: VisitRequest[] = [...sampleVisitRequests];
+
+export const mockVisitRequests: VisitRequestRepository = {
+  list: async () =>
+    [...visitRequests].sort(
+      (a, b) => a.visitDate.localeCompare(b.visitDate) || a.createdAt.localeCompare(b.createdAt),
+    ),
+  async setStatus(id, status) {
+    validateVisitStatus(status);
+    if (!visitRequests.some((v) => v.id === id)) throw new Error(NO_VISIT_REQUEST_CHANGED);
+    visitRequests = visitRequests.map((v) => (v.id === id ? { ...v, status } : v));
+  },
+  async delete(id) {
+    if (!visitRequests.some((v) => v.id === id)) throw new Error(NO_VISIT_REQUEST_CHANGED);
+    visitRequests = visitRequests.filter((v) => v.id !== id);
   },
 };
 

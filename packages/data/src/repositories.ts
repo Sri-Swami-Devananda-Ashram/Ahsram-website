@@ -12,6 +12,8 @@ import type {
   ScheduleEntry,
   SitePage,
   TimeOfDay,
+  VisitRequest,
+  VisitStatus,
 } from '@ashram/types';
 
 /**
@@ -103,6 +105,19 @@ export interface EnquiryRepository {
   /** Throws when no row was changed (missing, or not allowed by RLS). */
   setHandled(id: string, handled: boolean): Promise<void>;
   /** Throws when no row was deleted (missing, or not allowed by RLS). */
+  delete(id: string): Promise<void>;
+}
+
+/**
+ * Requests from the public "Plan a Visit" form. There is no submit here: the form
+ * posts to its own serverless function (apps/public/api/plan-visit.js).
+ */
+export interface VisitRequestRepository {
+  /** Soonest visit date first, then oldest request first. */
+  list(): Promise<VisitRequest[]>;
+  /** Changes only the status. Throws when no row was changed (missing, or not allowed by RLS). */
+  setStatus(id: string, status: VisitStatus): Promise<void>;
+  /** Throws when no row was deleted (missing, or not allowed by RLS: super admins only). */
   delete(id: string): Promise<void>;
 }
 
