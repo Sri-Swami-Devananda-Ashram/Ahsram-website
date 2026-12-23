@@ -50,7 +50,8 @@ export const router = createBrowserRouter(
     },
   ],
   {
-    // Mounted under /admin (Vite `base`); BASE_URL is "/admin/".
+    // Follows Vite `base`. The admin is served at the root of its own address,
+    // so BASE_URL is "/" and the basename is empty.
     basename: import.meta.env.BASE_URL.replace(/\/$/, ''),
   },
 );

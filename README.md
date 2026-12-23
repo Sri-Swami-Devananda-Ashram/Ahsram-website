@@ -40,48 +40,67 @@ password.
 | `npm run lint`             | ESLint                                                            |
 | `npm run format`           | Format all files with Prettier                                    |
 
-Build output: `apps/public/build/client/` and `apps/admin/dist/admin/` – plain static files that can be
+Build output: `apps/public/build/client/` and `apps/admin/dist/` – plain static files that can be
 uploaded to any static host.
 
-## Deployment (Vercel – one project, two services)
+## Deployment (Vercel – two projects)
 
-Both apps deploy as **one Vercel project** using
-[Vercel services](https://vercel.com/docs/services), configured in [`vercel.json`](vercel.json) at
-the repository root:
+The two apps are **two separate Vercel projects** built from this same repository:
 
-| Service  | Folder        | Public path | Output                     |
-| -------- | ------------- | ----------- | -------------------------- |
-| `public` | `apps/public` | `/`         | `apps/public/build/client` |
-| `admin`  | `apps/admin`  | `/admin`    | `apps/admin/dist`          |
+| Project | Root directory | Address                          | Settings file                                      | Output                     |
+| ------- | -------------- | -------------------------------- | -------------------------------------------------- | -------------------------- |
+| Public  | repo root      | the site's existing address      | [`vercel.json`](vercel.json)                       | `apps/public/build/client` |
+| Admin   | `apps/admin`   | https://ashram-admin.vercel.app/ | [`apps/admin/vercel.json`](apps/admin/vercel.json) | `apps/admin/dist`          |
 
-- Top-level rewrites send `/admin` and `/admin/…` to `admin`; everything else goes to `public`.
-- Vercel forwards the full path, so the admin is built with Vite `base: '/admin/'` into
-  `dist/admin/`, and its router uses the `/admin` basename. The admin service rewrites unknown
-  `/admin/…` paths to its `index.html` (single-page app).
-- Each service runs `npm ci` at the repository root (the apps need the shared `packages/`).
-- `public`: the fallback page is copied to `404.html`, so unknown addresses show the Ashram's
-  "Page not found" page with a real 404 status.
-- Headers (per service): `X-Robots-Tag: noindex, nofollow`, long-term caching for hashed files in
-  `/assets` and `/admin/assets`, and basic security headers. `robots.txt` disallows `/admin`.
-- No bindings and no environment variables: the apps are static and never call each other. The
-  admin's "View website" link is simply `/` on the same domain.
+Both projects run `npm ci` at the repository root, because the apps need the shared `packages/`.
+
+**Public project** ([`vercel.json`](vercel.json), one [Vercel service](https://vercel.com/docs/services)
+called `public`):
+
+- Builds with `npm run build:public`. The fallback page is copied to `404.html`, so unknown
+  addresses show the Ashram's "Page not found" page with a real 404 status.
+- `/admin` and `/admin/…` redirect to the same path on the admin address. The redirects are
+  temporary (`permanent: false`) for now; make them permanent once the move is settled.
+- Headers: `X-Robots-Tag: noindex, nofollow`, long-term caching for hashed files in `/assets`, and
+  basic security headers.
+
+**Admin project** (settings in the Vercel dashboard):
+
+| Setting                                  | Value                             |
+| ---------------------------------------- | --------------------------------- |
+| Root Directory                           | `apps/admin`                      |
+| Include files outside the root directory | On                                |
+| Framework Preset                         | Vite                              |
+| Install Command                          | `cd ../.. && npm ci`              |
+| Build Command                            | `cd ../.. && npm run build:admin` |
+| Output Directory                         | `dist`                            |
+| Node.js version                          | 22.x                              |
+
+- Environment variables (read at build time, so redeploy after changing them):
+  `VITE_PUBLIC_SUPABASE_URL`, `VITE_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `VITE_PUBLIC_SITE_URL`
+  (the public site's full address, used by the "View website" link).
+- Built with Vite `base: '/'`, so it is served at the root of its own address.
+  [`apps/admin/vercel.json`](apps/admin/vercel.json) sends every path that is not a real file to
+  `index.html`, so refreshing any page works, and sets the same kind of headers as the public
+  site. [`apps/admin/public/robots.txt`](apps/admin/public/robots.txt) disallows everything.
+- Supabase → Authentication → URL Configuration → Redirect URLs must include
+  `https://ashram-admin.vercel.app/reset-password`, or password reset links will not return to the
+  admin.
 
 [`.vercelignore`](.vercelignore) keeps `node_modules`, build output, review screenshots and any
-`.env` files out of the upload.
+`.env` files out of CLI uploads.
 
-Deploy from the repository root with the Vercel CLI (no global install needed):
+Deploy the public project from the repository root with the Vercel CLI (no global install needed):
 
 ```bash
 npx vercel login         # once, sign in through the browser
-npx vercel dev           # run both services together locally
-npx vercel               # preview deployment – check / and /admin
+npx vercel dev           # run the public site locally
+npx vercel               # preview deployment – check / and that /admin redirects
 npx vercel --prod        # publish
 ```
 
-**Warning – admin sign-in:** the admin prototype accepts **any** email and password and shows
-sample data only. On this shared project it is reachable at `/admin` by anyone who has the link
-unless Vercel Deployment Protection covers the deployment. Add real authentication before real
-data is connected.
+**Admin access:** the admin is reachable by anyone who has its address. Sign-in uses Supabase, and
+only accounts with an admin role can get in.
 
 **Before the official launch:** remove the `X-Robots-Tag` header from the `public` service in
 `vercel.json` and review `apps/public/public/robots.txt`, so search engines can index the site.
