@@ -3,12 +3,24 @@ import type {
   Announcement,
   AshramEvent,
   Enquiry,
+  GalleryAlbum,
+  GalleryPhoto,
   ScheduleEntry,
   VisitRequest,
 } from '@ashram/types';
 import { NO_ROW_CHANGED, validateAnnouncement } from '../announcements';
 import { NO_ENQUIRY_CHANGED, validateEnquiry } from '../enquiries';
 import { NO_EVENT_CHANGED, SLUG_TAKEN, validateEvent } from '../events';
+import {
+  ALBUM_HAS_PHOTOS,
+  NO_ALBUM_CHANGED,
+  NO_PHOTO_CHANGED,
+  PHOTOS_CHANGED,
+  galleryStoragePath,
+  validateAlbum,
+  validateImage,
+  validatePhoto,
+} from '../gallery';
 import type {
   AnnouncementInput,
   AuthService,
@@ -16,6 +28,7 @@ import type {
   DonationRepository,
   EnquiryRepository,
   EventInput,
+  GalleryAlbumInput,
   GalleryRepository,
   ListOptions,
   ScheduleEntryInput,
@@ -192,9 +205,118 @@ export const mockContent: ContentRepository = {
   listSitePages: async () => sampleSitePages,
 };
 
+/** In-memory copies so changes last until the page is reloaded. Files are kept as blob: URLs. */
+let albums: GalleryAlbum[] = [...sampleAlbums];
+let photos: GalleryPhoto[] = [];
+
+function sortedPhotos(albumId: string): GalleryPhoto[] {
+  return photos
+    .filter((p) => p.albumId === albumId)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+}
+
+/** The photo count is worked out, never stored (as in the database). */
+function withCount(album: GalleryAlbum): GalleryAlbum {
+  return { ...album, photoCount: photos.filter((p) => p.albumId === album.id).length };
+}
+
+/** Mock rows keep `undefined` for an empty field, like rows read from Supabase. */
+function applyAlbumInput(record: GalleryAlbum, changes: Partial<GalleryAlbumInput>) {
+  const { description, coverImageUrl, ...rest } = changes;
+  const next: GalleryAlbum = { ...record, ...rest, updatedAt: new Date().toISOString() };
+  if (description !== undefined) next.description = description ?? undefined;
+  if (coverImageUrl !== undefined) next.coverImageUrl = coverImageUrl ?? undefined;
+  return next;
+}
+
 export const mockGallery: GalleryRepository = {
-  listAlbums: async (o) => applyOptions(sampleAlbums, o),
-  listPhotos: async () => [],
+  listAlbums: async (o) =>
+    applyOptions(
+      [...albums].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(withCount),
+      o,
+    ),
+  async createAlbum(input) {
+    validateAlbum(input);
+    const now = new Date().toISOString();
+    const base: GalleryAlbum = {
+      id: crypto.randomUUID(),
+      title: input.title,
+      photoCount: 0,
+      status: input.status,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const created = applyAlbumInput(base, input);
+    albums = [created, ...albums];
+    return withCount(created);
+  },
+  async updateAlbum(id, changes) {
+    validateAlbum(changes);
+    const existing = albums.find((a) => a.id === id);
+    if (!existing) throw new Error(NO_ALBUM_CHANGED);
+    const updated = applyAlbumInput(existing, changes);
+    albums = albums.map((a) => (a.id === id ? updated : a));
+    return withCount(updated);
+  },
+  async deleteAlbum(id) {
+    if (!albums.some((a) => a.id === id)) throw new Error(NO_ALBUM_CHANGED);
+    if (photos.some((p) => p.albumId === id)) throw new Error(ALBUM_HAS_PHOTOS);
+    albums = albums.filter((a) => a.id !== id);
+  },
+  listPhotos: async (albumId) => sortedPhotos(albumId),
+  async uploadPhoto(albumId, image, sortOrder) {
+    validateImage(image);
+    if (!albums.some((a) => a.id === albumId)) {
+      throw new Error('The album no longer exists. Please go back to the album list.');
+    }
+    const now = new Date().toISOString();
+    const photo: GalleryPhoto = {
+      id: crypto.randomUUID(),
+      albumId,
+      imageUrl: URL.createObjectURL(image.blob),
+      storagePath: galleryStoragePath(albumId, image.type),
+      publishApproved: false,
+      sortOrder,
+      createdAt: now,
+      updatedAt: now,
+    };
+    photos = [...photos, photo];
+    return photo;
+  },
+  async updatePhoto(id, changes) {
+    validatePhoto(changes);
+    const existing = photos.find((p) => p.id === id);
+    if (!existing) throw new Error(NO_PHOTO_CHANGED);
+    const { caption, ...rest } = changes;
+    const updated: GalleryPhoto = { ...existing, ...rest, updatedAt: new Date().toISOString() };
+    if (caption !== undefined) updated.caption = caption ?? undefined;
+    photos = photos.map((p) => (p.id === id ? updated : p));
+    return updated;
+  },
+  async reorderPhotos(albumId, photoIds) {
+    const inAlbum = new Set(sortedPhotos(albumId).map((p) => p.id));
+    if (photoIds.some((id) => !inAlbum.has(id))) throw new Error(PHOTOS_CHANGED);
+    const order = new Map(photoIds.map((id, i) => [id, i]));
+    photos = photos.map((p) => {
+      const sortOrder = order.get(p.id);
+      return sortOrder === undefined || sortOrder === p.sortOrder ? p : { ...p, sortOrder };
+    });
+    return sortedPhotos(albumId);
+  },
+  async deletePhoto(id) {
+    const photo = photos.find((p) => p.id === id);
+    if (!photo) throw new Error(NO_PHOTO_CHANGED);
+    URL.revokeObjectURL(photo.imageUrl);
+    photos = photos.filter((p) => p.id !== id);
+    const album = albums.find((a) => a.id === photo.albumId);
+    const coverCleared = album?.coverImageUrl === photo.imageUrl;
+    if (album && coverCleared) {
+      albums = albums.map((a) =>
+        a.id === album.id ? applyAlbumInput(a, { coverImageUrl: null }) : a,
+      );
+    }
+    return { coverCleared };
+  },
 };
 
 /** In-memory copy so changes last until the page is reloaded. */
