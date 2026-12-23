@@ -19,7 +19,6 @@ export default [
     route('events', 'routes/events.tsx'),
     route('gallery', 'routes/gallery.tsx'),
     route('contact', 'routes/contact.tsx'),
-    route('plan-visit', 'routes/plan-visit.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),
 ] satisfies RouteConfig;
