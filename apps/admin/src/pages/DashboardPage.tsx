@@ -18,7 +18,7 @@ import { formatDays, formatTimeRange, runsOn } from '../lib/scheduleFormat';
 import type { AdminUser } from '@ashram/types';
 
 export async function loader() {
-  const [events, schedule, announcements, albums, pages, messages] = await Promise.all([
+  const [events, schedule, announcements, albums, pages, messages, visits] = await Promise.all([
     // Real data from Supabase: a failure here should not take down the whole overview.
     data.content.listEvents().catch(() => null),
     data.content.listSchedule({ publishedOnly: true }).catch(() => null),
@@ -28,9 +28,11 @@ export async function loader() {
     data.content.listSitePages(),
     // Real data from Supabase, as above.
     data.enquiries.list().catch(() => null),
+    // Real data from Supabase, as above.
+    data.visitRequests.list().catch(() => null),
   ]);
   // Taken here, not during render, so "upcoming" matches the moment the data was loaded.
-  return { events, schedule, announcements, albums, pages, messages, now: Date.now() };
+  return { events, schedule, announcements, albums, pages, messages, visits, now: Date.now() };
 }
 
 const statusStyle: Record<ContentStatus, { label: string; className: string }> = {
@@ -82,7 +84,7 @@ function PanelLink({ to, children }: { to: string; children: ReactNode }) {
 export function DashboardPage() {
   const { t } = useI18n();
   const { user } = useRouteLoaderData('admin') as { user: AdminUser };
-  const { events, schedule, announcements, albums, pages, messages, now } =
+  const { events, schedule, announcements, albums, pages, messages, visits, now } =
     useLoaderData<typeof loader>();
 
   /** Not yet over and not archived; drafts included so staff see what still needs publishing. */
@@ -96,6 +98,7 @@ export function DashboardPage() {
 
   const newMessageCount = messages?.filter((msg) => !msg.handled).length ?? null;
   const recentMessages = messages?.slice(0, 5) ?? [];
+  const newVisitCount = visits?.filter((v) => v.status === 'new').length ?? null;
   const publishedPages = pages.filter((p) => p.contentStatus === 'published').length;
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -139,6 +142,13 @@ export function DashboardPage() {
       icon: 'inbox',
       to: '/messages?tab=messages',
     },
+    {
+      label: 'New visit requests',
+      value: newVisitCount ?? '–',
+      hint: newVisitCount === null ? 'Could not load' : 'Awaiting a reply',
+      icon: 'users',
+      to: '/visits',
+    },
   ];
 
   const quickActions: { label: string; icon: IconName; to: string }[] = [
@@ -177,7 +187,7 @@ export function DashboardPage() {
       </div>
 
       {/* Key figures */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
         {stats.map((s) => (
           <Link key={s.label} to={s.to} className="group">
             <Card className="h-full p-4 transition-shadow group-hover:shadow-md sm:p-5">
@@ -420,8 +430,9 @@ export function DashboardPage() {
       </div>
 
       <PlaceholderNotice className="mt-6">
-        Events, the daily schedule, messages and announcements are live. Website content and gallery
-        figures on this page are generic sample data for the prototype. They are not Ashram records.
+        Events, the daily schedule, messages, announcements and visit requests are live. Website
+        content and gallery figures on this page are generic sample data for the prototype. They are
+        not Ashram records.
       </PlaceholderNotice>
     </div>
   );

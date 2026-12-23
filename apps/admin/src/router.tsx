@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ResetPasswordPage, loader as resetPasswordLoader } from './pages/ResetPasswordPage';
+import { VisitRequestsPage } from './pages/VisitRequestsPage';
 
 /** Every route under the admin layout requires a signed-in user. */
 async function requireUser() {
@@ -41,6 +42,7 @@ export const router = createBrowserRouter(
         { index: true, loader: dashboardLoader, element: <DashboardPage /> },
         { path: 'events', element: <EventsPage /> },
         { path: 'messages', element: <MessagesPage /> },
+        { path: 'visits', element: <VisitRequestsPage /> },
         ...ADMIN_NAV.filter((item) => item.planned).map((item) => ({
           path: item.path.slice(1),
           element: <ComingSoonPage item={item} />,

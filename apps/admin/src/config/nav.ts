@@ -32,14 +32,14 @@ export interface AdminNavItem {
   planned?: boolean;
 }
 
-/** Admin sections – Version 1 scope (five sections + separate login screen). */
+/** Admin sections – Version 1 scope (six sections + separate login screen). */
 export const ADMIN_NAV: AdminNavItem[] = [
   {
     path: '/',
     label: 'Dashboard Overview',
     shortLabel: 'Overview',
     icon: 'home',
-    description: 'Summary of website content, upcoming events and new messages.',
+    description: 'Summary of website content, upcoming events, new messages and visit requests.',
   },
   {
     path: '/content',
@@ -73,5 +73,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: 'inbox',
     description:
       'Post announcements shown on the website, and read and respond to messages sent through the contact form.',
+  },
+  {
+    path: '/visits',
+    label: 'Visit Requests',
+    shortLabel: 'Visits',
+    icon: 'users',
+    description:
+      'Review requests sent through the Plan a Visit form, and confirm, decline or mark them as done.',
   },
 ];
