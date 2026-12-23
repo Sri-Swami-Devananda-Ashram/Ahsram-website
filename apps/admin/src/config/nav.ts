@@ -55,7 +55,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: 'calendar',
     description:
       'Add, edit and publish events and programmes, and maintain the daily programme timings.',
-    planned: true,
   },
   {
     path: '/gallery',

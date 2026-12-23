@@ -6,13 +6,22 @@ import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
 import { PUBLIC_SITE_URL } from '../config/nav';
 import { announcementState, announcementStateStyle } from '../lib/announcementState';
 import { data } from '../lib/data';
-import { formatIndiaDate, formatIndiaTime } from '../lib/indiaTime';
+import { isPastEvent, publishStatusStyle } from '../lib/eventState';
+import {
+  formatIndiaClock,
+  formatIndiaDate,
+  formatIndiaTime,
+  indiaDayMonth,
+  indiaWeekday,
+} from '../lib/indiaTime';
+import { formatDays, formatTimeRange, runsOn } from '../lib/scheduleFormat';
 import type { AdminUser } from '@ashram/types';
 
 export async function loader() {
   const [events, schedule, announcements, albums, pages, messages] = await Promise.all([
-    data.content.listEvents(),
-    data.content.listSchedule(),
+    // Real data from Supabase: a failure here should not take down the whole overview.
+    data.content.listEvents().catch(() => null),
+    data.content.listSchedule({ publishedOnly: true }).catch(() => null),
     // Real data from Supabase: a failure here should not take down the whole overview.
     data.content.listAnnouncements({ limit: 5 }).catch(() => null),
     data.gallery.listAlbums(),
@@ -20,7 +29,8 @@ export async function loader() {
     // Real data from Supabase, as above.
     data.enquiries.list().catch(() => null),
   ]);
-  return { events, schedule, announcements, albums, pages, messages };
+  // Taken here, not during render, so "upcoming" matches the moment the data was loaded.
+  return { events, schedule, announcements, albums, pages, messages, now: Date.now() };
 }
 
 const statusStyle: Record<ContentStatus, { label: string; className: string }> = {
@@ -72,8 +82,17 @@ function PanelLink({ to, children }: { to: string; children: ReactNode }) {
 export function DashboardPage() {
   const { t } = useI18n();
   const { user } = useRouteLoaderData('admin') as { user: AdminUser };
-  const { events, schedule, announcements, albums, pages, messages } =
+  const { events, schedule, announcements, albums, pages, messages, now } =
     useLoaderData<typeof loader>();
+
+  /** Not yet over and not archived; drafts included so staff see what still needs publishing. */
+  const upcomingEvents =
+    events
+      ?.filter((e) => e.status !== 'archived' && !isPastEvent(e, now))
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)) ?? null;
+  const upcomingPublished = upcomingEvents?.filter((e) => e.status === 'published').length ?? null;
+  const upcomingDrafts = upcomingEvents?.filter((e) => e.status === 'draft').length ?? 0;
+  const todayWeekday = indiaWeekday(now);
 
   const newMessageCount = messages?.filter((msg) => !msg.handled).length ?? null;
   const recentMessages = messages?.slice(0, 5) ?? [];
@@ -94,17 +113,17 @@ export function DashboardPage() {
   }[] = [
     {
       label: 'Upcoming events',
-      value: events.filter((e) => e.status === 'published').length,
-      hint: `${events.filter((e) => e.status === 'draft').length} draft`,
+      value: upcomingPublished ?? '–',
+      hint: upcomingPublished === null ? 'Could not load' : `Published · ${upcomingDrafts} draft`,
       icon: 'calendar',
       to: '/events',
     },
     {
       label: 'Daily programmes',
-      value: schedule.length,
-      hint: 'In the timetable',
+      value: schedule?.length ?? '–',
+      hint: schedule === null ? 'Could not load' : 'Published in the timetable',
       icon: 'clock',
-      to: '/events',
+      to: '/events?tab=schedule',
     },
     {
       label: 'Gallery albums',
@@ -308,39 +327,101 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Upcoming events */}
-      <Panel
-        title="Upcoming events"
-        action={<PanelLink to="/events">All events</PanelLink>}
-        className="mt-4 sm:mt-6"
-      >
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {events.map((e) => {
-            const d = new Date(e.startsAt);
-            return (
-              <li
-                key={e.id}
-                className="border-sand-200 flex items-center gap-4 rounded-xl border p-3"
-              >
-                <div className="bg-accent-50 text-accent-800 flex size-14 shrink-0 flex-col items-center justify-center rounded-lg">
-                  <span className="text-xl leading-none font-bold">{d.getDate()}</span>
-                  <span className="text-xs font-semibold uppercase">
-                    {d.toLocaleDateString('en-IN', { month: 'short' })}
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sand-900 truncate font-semibold">{t(e.title)}</p>
-                  <p className="text-sand-600 text-sm capitalize">{e.status}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </Panel>
+      <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[1.25fr_1fr]">
+        {/* Upcoming events */}
+        <Panel title="Upcoming events" action={<PanelLink to="/events">All events</PanelLink>}>
+          {upcomingEvents === null ? (
+            <p className="text-secondary-700 text-sm">Events could not be loaded.</p>
+          ) : upcomingEvents.length === 0 ? (
+            <p className="text-sand-600 text-sm">No upcoming events.</p>
+          ) : (
+            <ul className="space-y-3">
+              {upcomingEvents.slice(0, 5).map((e) => {
+                const { day, month } = indiaDayMonth(e.startsAt);
+                const s = publishStatusStyle[e.status];
+                return (
+                  <li
+                    key={e.id}
+                    className="border-sand-200 flex items-center gap-4 rounded-xl border p-3"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="bg-accent-50 text-accent-800 flex size-14 shrink-0 flex-col items-center justify-center rounded-lg"
+                    >
+                      <span className="text-xl leading-none font-bold">{day}</span>
+                      <span className="text-xs font-semibold uppercase">{month}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sand-900 truncate font-semibold">{t(e.title)}</p>
+                      <p className="text-sand-600 text-sm">
+                        <time dateTime={e.startsAt}>
+                          {formatIndiaDate(e.startsAt)}, {formatIndiaClock(e.startsAt)}
+                        </time>
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        'shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                        s.className,
+                      )}
+                    >
+                      {s.label}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+
+        {/* Daily schedule (published entries, as visitors see them) */}
+        <Panel
+          title="Daily schedule"
+          action={<PanelLink to="/events?tab=schedule">Manage</PanelLink>}
+        >
+          {schedule === null ? (
+            <p className="text-secondary-700 text-sm">The schedule could not be loaded.</p>
+          ) : schedule.length === 0 ? (
+            <p className="text-sand-600 text-sm">No published programmes yet.</p>
+          ) : (
+            <ul className="divide-sand-200 divide-y">
+              {schedule.map((s) => {
+                const today = runsOn(s, todayWeekday);
+                return (
+                  <li key={s.id} className="flex items-baseline gap-3 py-2.5">
+                    <span
+                      className={cn(
+                        'w-32 shrink-0 text-sm font-semibold whitespace-nowrap',
+                        today ? 'text-primary-800' : 'text-sand-500',
+                      )}
+                    >
+                      {formatTimeRange(s)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          'truncate',
+                          today ? 'text-sand-900 font-medium' : 'text-sand-600',
+                        )}
+                      >
+                        {t(s.title)}
+                      </p>
+                      <p className="text-sand-500 text-xs">
+                        {formatDays(s.daysOfWeek)}
+                        {!today && ' · not today'}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
       <PlaceholderNotice className="mt-6">
-        Messages and announcements are live. All other names, figures and entries on this page are
-        generic sample data for the prototype. They are not Ashram records.
+        Events, the daily schedule, messages and announcements are live. Website content and gallery
+        figures on this page are generic sample data for the prototype. They are not Ashram records.
       </PlaceholderNotice>
     </div>
   );

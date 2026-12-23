@@ -1,15 +1,19 @@
-import type { AdminUser, Announcement, Enquiry } from '@ashram/types';
+import type { AdminUser, Announcement, AshramEvent, Enquiry, ScheduleEntry } from '@ashram/types';
 import { NO_ROW_CHANGED, validateAnnouncement } from '../announcements';
 import { NO_ENQUIRY_CHANGED, validateEnquiry } from '../enquiries';
+import { NO_EVENT_CHANGED, SLUG_TAKEN, validateEvent } from '../events';
 import type {
   AnnouncementInput,
   AuthService,
   ContentRepository,
   DonationRepository,
   EnquiryRepository,
+  EventInput,
   GalleryRepository,
   ListOptions,
+  ScheduleEntryInput,
 } from '../repositories';
+import { NO_SCHEDULE_CHANGED, validateScheduleEntry } from '../schedule';
 import {
   sampleAlbums,
   sampleAnnouncements,
@@ -38,10 +42,110 @@ function applyAnnouncementInput(record: Announcement, changes: Partial<Announcem
   return next;
 }
 
+/** In-memory copies so edits last until the page is reloaded. */
+let events: AshramEvent[] = [...sampleEvents];
+let schedule: ScheduleEntry[] = [...sampleSchedule];
+
+/** Mock rows keep `undefined` for an empty field, like rows read from Supabase. */
+function applyEventInput(record: AshramEvent, changes: Partial<EventInput>): AshramEvent {
+  const { description, endsAt, location, imageUrl, ...rest } = changes;
+  const next: AshramEvent = { ...record, ...rest, updatedAt: new Date().toISOString() };
+  if (description !== undefined) next.description = description ?? undefined;
+  if (endsAt !== undefined) next.endsAt = endsAt ?? undefined;
+  if (location !== undefined) next.location = location ?? undefined;
+  if (imageUrl !== undefined) next.imageUrl = imageUrl ?? undefined;
+  return next;
+}
+
+function applyScheduleInput(
+  record: ScheduleEntry,
+  changes: Partial<ScheduleEntryInput>,
+): ScheduleEntry {
+  const { endTime, description, ...rest } = changes;
+  const next: ScheduleEntry = { ...record, ...rest, updatedAt: new Date().toISOString() };
+  if (endTime !== undefined) next.endTime = endTime ?? undefined;
+  if (description !== undefined) next.description = description ?? undefined;
+  return next;
+}
+
+function sortedSchedule(): ScheduleEntry[] {
+  return [...schedule].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.startTime.localeCompare(b.startTime),
+  );
+}
+
 export const mockContent: ContentRepository = {
-  listEvents: async (o) => applyOptions(sampleEvents, o),
-  getEventBySlug: async (slug) => sampleEvents.find((e) => e.slug === slug) ?? null,
-  listSchedule: async (o) => applyOptions(sampleSchedule, o),
+  listEvents: async (o) =>
+    applyOptions(
+      [...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)),
+      o,
+    ),
+  getEventBySlug: async (slug) => events.find((e) => e.slug === slug) ?? null,
+  async createEvent(input) {
+    validateEvent(input);
+    if (events.some((e) => e.slug === input.slug)) throw new Error(SLUG_TAKEN);
+    const now = new Date().toISOString();
+    const base: AshramEvent = {
+      id: crypto.randomUUID(),
+      slug: input.slug,
+      title: input.title,
+      summary: input.summary,
+      startsAt: input.startsAt,
+      status: input.status,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const created = applyEventInput(base, input);
+    events = [...events, created];
+    return created;
+  },
+  async updateEvent(id, changes) {
+    validateEvent(changes);
+    const existing = events.find((e) => e.id === id);
+    if (!existing) throw new Error(NO_EVENT_CHANGED);
+    if (changes.slug !== undefined && events.some((e) => e.id !== id && e.slug === changes.slug)) {
+      throw new Error(SLUG_TAKEN);
+    }
+    const updated = applyEventInput(existing, changes);
+    validateEvent({ ...updated, endsAt: updated.endsAt ?? null });
+    events = events.map((e) => (e.id === id ? updated : e));
+    return updated;
+  },
+  async deleteEvent(id) {
+    if (!events.some((e) => e.id === id)) throw new Error(NO_EVENT_CHANGED);
+    events = events.filter((e) => e.id !== id);
+  },
+  listSchedule: async (o) => applyOptions(sortedSchedule(), o),
+  async createScheduleEntry(input) {
+    validateScheduleEntry(input);
+    const now = new Date().toISOString();
+    const base: ScheduleEntry = {
+      id: crypto.randomUUID(),
+      daysOfWeek: input.daysOfWeek,
+      startTime: input.startTime,
+      title: input.title,
+      sortOrder: input.sortOrder,
+      status: input.status,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const created = applyScheduleInput(base, input);
+    schedule = [...schedule, created];
+    return created;
+  },
+  async updateScheduleEntry(id, changes) {
+    validateScheduleEntry(changes);
+    const existing = schedule.find((s) => s.id === id);
+    if (!existing) throw new Error(NO_SCHEDULE_CHANGED);
+    const updated = applyScheduleInput(existing, changes);
+    validateScheduleEntry({ ...updated, endTime: updated.endTime ?? null });
+    schedule = schedule.map((s) => (s.id === id ? updated : s));
+    return updated;
+  },
+  async deleteScheduleEntry(id) {
+    if (!schedule.some((s) => s.id === id)) throw new Error(NO_SCHEDULE_CHANGED);
+    schedule = schedule.filter((s) => s.id !== id);
+  },
   listAnnouncements: async (o) =>
     applyOptions(
       [...announcements].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),

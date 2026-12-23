@@ -11,6 +11,7 @@ import type {
   PublishStatus,
   ScheduleEntry,
   SitePage,
+  TimeOfDay,
 } from '@ashram/types';
 
 /**
@@ -34,10 +35,48 @@ export interface AnnouncementInput {
   status: PublishStatus;
 }
 
+/** Editable fields of an event. `null` clears an optional field. */
+export interface EventInput {
+  slug: string;
+  title: LocalizedText;
+  summary: LocalizedText;
+  description: LocalizedText | null;
+  startsAt: ISODateTime;
+  endsAt: ISODateTime | null;
+  location: LocalizedText | null;
+  imageUrl: string | null;
+  status: PublishStatus;
+}
+
+/** Editable fields of a daily schedule entry. `null` clears an optional field. */
+export interface ScheduleEntryInput {
+  /** Empty = every day. 0 = Sunday. */
+  daysOfWeek: number[];
+  startTime: TimeOfDay;
+  endTime: TimeOfDay | null;
+  title: LocalizedText;
+  description: LocalizedText | null;
+  sortOrder: number;
+  status: PublishStatus;
+}
+
 export interface ContentRepository {
+  /** Soonest first. */
   listEvents(options?: ListOptions): Promise<AshramEvent[]>;
   getEventBySlug(slug: string): Promise<AshramEvent | null>;
+  /** Throws SLUG_TAKEN when another event already uses the slug. */
+  createEvent(input: EventInput): Promise<AshramEvent>;
+  /** Throws when no row was changed (missing, or not allowed by RLS), or SLUG_TAKEN. */
+  updateEvent(id: string, changes: Partial<EventInput>): Promise<AshramEvent>;
+  /** Throws when no row was deleted (missing, or not allowed by RLS). */
+  deleteEvent(id: string): Promise<void>;
+  /** In display order (sort order, then start time). */
   listSchedule(options?: ListOptions): Promise<ScheduleEntry[]>;
+  createScheduleEntry(input: ScheduleEntryInput): Promise<ScheduleEntry>;
+  /** Throws when no row was changed (missing, or not allowed by RLS). */
+  updateScheduleEntry(id: string, changes: Partial<ScheduleEntryInput>): Promise<ScheduleEntry>;
+  /** Throws when no row was deleted (missing, or not allowed by RLS). */
+  deleteScheduleEntry(id: string): Promise<void>;
   /** Newest first. */
   listAnnouncements(options?: ListOptions): Promise<Announcement[]>;
   createAnnouncement(input: AnnouncementInput): Promise<Announcement>;
