@@ -3,12 +3,12 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 /**
- * The admin is served under /admin on the same Vercel project as the public site
- * (see the root vercel.json). Vercel forwards the full path (/admin/...) to the
- * admin service, so the build is written to dist/admin to match those URLs.
+ * The admin is its own Vercel project (root directory apps/admin, settings in
+ * apps/admin/vercel.json) and is served at the root of its own address, so the
+ * base is "/" and the build goes to dist.
  */
 export default defineConfig({
-  base: '/admin/',
-  build: { outDir: 'dist/admin', emptyOutDir: true },
+  base: '/',
+  build: { outDir: 'dist', emptyOutDir: true },
   plugins: [tailwindcss(), react()],
 });

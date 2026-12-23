@@ -23,38 +23,15 @@
           "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
         }
       ]
-    },
-    "admin": {
-      "root": "apps/admin",
-      "framework": "vite",
-      "installCommand": "cd ../.. && npm ci",
-      "buildCommand": "cd ../.. && npm run build:admin",
-      "outputDirectory": "dist",
-      "rewrites": [
-        { "source": "/admin", "destination": "/admin/index.html" },
-        { "source": "/admin/(.*)", "destination": "/admin/index.html" }
-      ],
-      "headers": [
-        {
-          "source": "/(.*)",
-          "headers": [
-            { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-            { "key": "X-Content-Type-Options", "value": "nosniff" },
-            { "key": "X-Frame-Options", "value": "DENY" },
-            { "key": "Referrer-Policy", "value": "no-referrer" },
-            { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-          ]
-        },
-        {
-          "source": "/admin/assets/(.*)",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-        }
-      ]
     }
   },
-  "rewrites": [
-    { "source": "/admin", "destination": { "service": "admin" } },
-    { "source": "/admin/(.*)", "destination": { "service": "admin" } },
-    { "source": "/(.*)", "destination": { "service": "public" } }
-  ]
+  "redirects": [
+    { "source": "/admin", "destination": "https://ashram-admin.vercel.app/", "permanent": false },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://ashram-admin.vercel.app/:path*",
+      "permanent": false
+    }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "public" } }]
 }

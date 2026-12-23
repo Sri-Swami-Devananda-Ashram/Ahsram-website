@@ -9,7 +9,9 @@ export const PROTOTYPE = {
 
 /**
  * Address of the public website, for "View website" links.
- * Deployed, both apps share one domain (public at /, admin at /admin), so it is "/".
+ * Deployed, the admin and the public site are separate Vercel projects on different
+ * addresses, so the admin project must set VITE_PUBLIC_SITE_URL to the public site's
+ * full address. Without it the link falls back to "/", which is the admin itself.
  * In local development the public site runs on its own dev server on the same host
  * (so it also works when previewing on a phone). VITE_PUBLIC_SITE_URL overrides both.
  */

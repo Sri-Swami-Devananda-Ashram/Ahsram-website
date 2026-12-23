@@ -56,6 +56,8 @@ development.
   route file.
 - `npm run build:public` writes static files to `apps/public/build/client/` (one `index.html` per
   route plus assets). Any static host can serve that folder.
+- Deployed as its own Vercel project, configured by the root `vercel.json`. That file also
+  redirects the old `/admin` addresses to the admin project.
 
 ## Admin dashboard (`apps/admin`)
 
@@ -65,6 +67,10 @@ development.
 - `src/lib/data.ts` – the single data client used by all pages.
 - Page data is loaded with React Router `loader` functions exported from the page file.
 - `index.html` and `public/robots.txt` tell search engines not to index the dashboard.
+- Deployed as a separate Vercel project (root directory `apps/admin`, settings in
+  `apps/admin/vercel.json`) at the root of its own address, https://ashram-admin.vercel.app/. Vite
+  `base` is `/`, the build goes to `apps/admin/dist/`, and every path that is not a real file is
+  served `index.html` so page refreshes work. See the README for the project settings.
 - **Prototype login accepts any credentials** (stored in `sessionStorage`). It is not secure and
   is clearly labelled in the UI.
 
