@@ -4,6 +4,7 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { data } from './lib/data';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { DashboardPage, loader as dashboardLoader } from './pages/DashboardPage';
+import { EventsPage } from './pages/EventsPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { MessagesPage } from './pages/MessagesPage';
@@ -38,6 +39,7 @@ export const router = createBrowserRouter(
       element: <AdminLayout />,
       children: [
         { index: true, loader: dashboardLoader, element: <DashboardPage /> },
+        { path: 'events', element: <EventsPage /> },
         { path: 'messages', element: <MessagesPage /> },
         ...ADMIN_NAV.filter((item) => item.planned).map((item) => ({
           path: item.path.slice(1),
