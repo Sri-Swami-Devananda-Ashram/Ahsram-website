@@ -24,7 +24,8 @@ export async function loader() {
     data.content.listSchedule({ publishedOnly: true }).catch(() => null),
     // Real data from Supabase: a failure here should not take down the whole overview.
     data.content.listAnnouncements({ limit: 5 }).catch(() => null),
-    data.gallery.listAlbums(),
+    // Real data from Supabase, as above.
+    data.gallery.listAlbums().catch(() => null),
     data.content.listSitePages(),
     // Real data from Supabase, as above.
     data.enquiries.list().catch(() => null),
@@ -130,8 +131,11 @@ export function DashboardPage() {
     },
     {
       label: 'Gallery albums',
-      value: albums.length,
-      hint: `${albums.filter((a) => a.status === 'published').length} published`,
+      value: albums?.length ?? '–',
+      hint:
+        albums === null
+          ? 'Could not load'
+          : `${albums.filter((a) => a.status === 'published').length} published`,
       icon: 'image',
       to: '/gallery',
     },
@@ -430,9 +434,9 @@ export function DashboardPage() {
       </div>
 
       <PlaceholderNotice className="mt-6">
-        Events, the daily schedule, messages, announcements and visit requests are live. Website
-        content and gallery figures on this page are generic sample data for the prototype. They are
-        not Ashram records.
+        Events, the daily schedule, the gallery, messages, announcements and visit requests are
+        live. Website content on this page is generic sample data for the prototype. It is not
+        Ashram records.
       </PlaceholderNotice>
     </div>
   );

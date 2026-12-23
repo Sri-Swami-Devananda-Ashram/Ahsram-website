@@ -64,7 +64,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     shortLabel: 'Gallery',
     icon: 'image',
     description: 'Create albums, upload photographs, add captions and choose what is published.',
-    planned: true,
   },
   {
     path: '/messages',

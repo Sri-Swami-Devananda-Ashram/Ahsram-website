@@ -61,6 +61,8 @@ export interface GalleryAlbum extends BaseRecord {
 export interface GalleryPhoto extends BaseRecord {
   albumId: string;
   imageUrl: string;
+  /** The file's path inside the "gallery" storage bucket: "<album id>/<random UUID>.<extension>". */
+  storagePath: string;
   caption?: LocalizedText;
   /** Permission to publish confirmed by the Ashram. */
   publishApproved: boolean;

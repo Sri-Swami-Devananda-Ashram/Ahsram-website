@@ -20,6 +20,7 @@ import { createSupabaseAnnouncements } from './supabase/announcements';
 import { createSupabaseAuth } from './supabase/auth';
 import { createSupabaseEnquiries } from './supabase/enquiries';
 import { createSupabaseEvents } from './supabase/events';
+import { createSupabaseGallery } from './supabase/gallery';
 import { createSupabaseSchedule } from './supabase/schedule';
 import { createSupabaseVisitRequests } from './supabase/visitRequests';
 
@@ -27,6 +28,12 @@ export type * from './repositories';
 export type * from './payments';
 export { paymentsDisabled } from './payments';
 export { SLUG_MAX_LENGTH, SLUG_PATTERN, SLUG_TAKEN } from './events';
+export {
+  ALBUM_HAS_PHOTOS,
+  GALLERY_IMAGE_TYPES,
+  GALLERY_MAX_BYTES,
+  isGalleryImageType,
+} from './gallery';
 export { TIME_PATTERN } from './schedule';
 export { VISIT_PURPOSES, VISIT_STATUSES, isVisitStatus } from './visitRequests';
 
@@ -49,8 +56,8 @@ export interface SupabaseConfig {
 }
 
 /**
- * With Supabase settings, sign-in, announcements, events, the daily schedule,
- * enquiries and visit requests are real; website pages and the gallery are still sample data.
+ * With Supabase settings, sign-in, announcements, events, the daily schedule, the gallery,
+ * enquiries and visit requests are real; website pages are still sample data.
  */
 export function createDataClient(config?: SupabaseConfig): DataClient {
   // One Supabase client for the whole app, shared by every real repository.
@@ -64,7 +71,7 @@ export function createDataClient(config?: SupabaseConfig): DataClient {
           ...createSupabaseSchedule(supabase),
         }
       : mockContent,
-    gallery: mockGallery,
+    gallery: supabase ? createSupabaseGallery(supabase) : mockGallery,
     enquiries: supabase ? createSupabaseEnquiries(supabase) : mockEnquiries,
     visitRequests: supabase ? createSupabaseVisitRequests(supabase) : mockVisitRequests,
     donations: mockDonations,

@@ -90,9 +90,61 @@ export interface ContentRepository {
   listSitePages(): Promise<SitePage[]>;
 }
 
+/** Editable fields of a gallery album. `null` clears an optional field. */
+export interface GalleryAlbumInput {
+  title: LocalizedText;
+  description: LocalizedText | null;
+  /** Public address of one of the album's photos. */
+  coverImageUrl: string | null;
+  status: PublishStatus;
+}
+
+/** Editable fields of a gallery photo. `null` clears the caption. */
+export interface GalleryPhotoInput {
+  caption: LocalizedText | null;
+  publishApproved: boolean;
+}
+
+/** Image types the "gallery" storage bucket accepts. */
+export type GalleryImageType = 'image/jpeg' | 'image/png' | 'image/webp';
+
+/** A picture ready to upload: the resized copy made in the browser, never the original file. */
+export interface GalleryImage {
+  blob: Blob;
+  type: GalleryImageType;
+}
+
+export interface PhotoDeleteResult {
+  /** The photo was the album cover, and the cover has been cleared. */
+  coverCleared: boolean;
+  /** Set when the photo was deleted but a later step (clearing the cover) failed. */
+  warning?: string;
+}
+
 export interface GalleryRepository {
+  /** Newest first. `photoCount` counts the photos the reader may see (staff: all of them). */
   listAlbums(options?: ListOptions): Promise<GalleryAlbum[]>;
+  createAlbum(input: GalleryAlbumInput): Promise<GalleryAlbum>;
+  /** Throws when no row was changed (missing, or not allowed by RLS). */
+  updateAlbum(id: string, changes: Partial<GalleryAlbumInput>): Promise<GalleryAlbum>;
+  /** Throws ALBUM_HAS_PHOTOS while the album has photos, or when no row was deleted. */
+  deleteAlbum(id: string): Promise<void>;
+  /** In display order (sort order, then upload time). */
   listPhotos(albumId: string): Promise<GalleryPhoto[]>;
+  /**
+   * Saves the file as "<album id>/<random UUID>.<extension>", then adds the photo row
+   * (not approved for publishing). If the row cannot be saved, the file is deleted again.
+   */
+  uploadPhoto(albumId: string, image: GalleryImage, sortOrder: number): Promise<GalleryPhoto>;
+  /** Throws when no row was changed (missing, or not allowed by RLS). */
+  updatePhoto(id: string, changes: Partial<GalleryPhotoInput>): Promise<GalleryPhoto>;
+  /** Gives the listed photos sort orders 0, 1, 2… and returns the album's photos in the new order. */
+  reorderPhotos(albumId: string, photoIds: string[]): Promise<GalleryPhoto[]>;
+  /**
+   * Deletes the file, then the row, then clears the album cover if it was this photo.
+   * Throws a message naming the step that failed.
+   */
+  deletePhoto(id: string): Promise<PhotoDeleteResult>;
 }
 
 export type EnquiryInput = Pick<Enquiry, 'name' | 'email' | 'phone' | 'subject' | 'message'>;

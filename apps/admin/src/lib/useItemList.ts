@@ -55,5 +55,12 @@ export function useItemList<T extends { id: string }>(
     setLoad((l) => (l.state === 'ready' ? { ...l, items: l.items.filter((x) => x.id !== id) } : l));
   }
 
-  return { load, reload, add, replace, remove };
+  /** Changes one item based on its latest value (e.g. a count after several quick uploads). */
+  function update(id: string, change: (item: T) => T) {
+    setLoad((l) =>
+      l.state === 'ready' ? { ...l, items: l.items.map((x) => (x.id === id ? change(x) : x)) } : l,
+    );
+  }
+
+  return { load, reload, add, replace, remove, update };
 }
