@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "public": {
@@ -20,18 +20,36 @@
         },
         {
           "source": "/assets/(.*)",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+          "headers": [
+            { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+          ]
         }
       ]
+    },
+    "backend": {
+      "root": "backend"
     }
   },
   "redirects": [
-    { "source": "/admin", "destination": "https://ashram-admin.vercel.app/", "permanent": false },
+    {
+      "source": "/admin",
+      "destination": "https://ashram-admin.vercel.app/",
+      "permanent": false
+    },
     {
       "source": "/admin/:path*",
       "destination": "https://ashram-admin.vercel.app/:path*",
       "permanent": false
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": { "service": "public" } }]
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "public" }
+    }
+  ]
 }
