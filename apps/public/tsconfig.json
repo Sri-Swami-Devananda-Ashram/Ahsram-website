@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["app", "*.ts", ".react-router/types/**/*"],
+  "include": ["app", "api", "*.ts", ".react-router/types/**/*"],
   "compilerOptions": {
+    // The form shares its checks with the serverless functions in api/ (plain JS + JSDoc).
+    "allowJs": true,
     "types": ["node", "vite/client"],
     "rootDirs": [".", "./.react-router/types"]
   }

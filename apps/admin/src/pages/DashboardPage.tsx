@@ -1,3 +1,4 @@
+
 import { useI18n } from '@ashram/i18n';
 import type { ContentStatus } from '@ashram/types';
 import { Card, Icon, PlaceholderBadge, PlaceholderNotice, cn, type IconName } from '@ashram/ui';
@@ -19,20 +20,15 @@ import type { AdminUser } from '@ashram/types';
 
 export async function loader() {
   const [events, schedule, announcements, albums, pages, messages, visits] = await Promise.all([
-    // Real data from Supabase: a failure here should not take down the whole overview.
     data.content.listEvents().catch(() => null),
     data.content.listSchedule({ publishedOnly: true }).catch(() => null),
-    // Real data from Supabase: a failure here should not take down the whole overview.
     data.content.listAnnouncements({ limit: 5 }).catch(() => null),
-    // Real data from Supabase, as above.
     data.gallery.listAlbums().catch(() => null),
     data.content.listSitePages(),
-    // Real data from Supabase, as above.
     data.enquiries.list().catch(() => null),
-    // Real data from Supabase, as above.
     data.visitRequests.list().catch(() => null),
   ]);
-  // Taken here, not during render, so "upcoming" matches the moment the data was loaded.
+
   return { events, schedule, announcements, albums, pages, messages, visits, now: Date.now() };
 }
 
@@ -45,7 +41,10 @@ const statusStyle: Record<ContentStatus, { label: string; className: string }> =
     label: 'Awaiting review',
     className: 'border-primary-200 bg-primary-50 text-primary-800',
   },
-  published: { label: 'Published', className: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
+  published: {
+    label: 'Published',
+    className: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  },
 };
 
 function Panel({
@@ -74,7 +73,7 @@ function PanelLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link
       to={to}
-      className="text-primary-700 hover:text-primary-800 inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap"
+      className="text-primary-700 hover:text-primary-800 -my-1.5 inline-flex items-center gap-1 py-1.5 text-sm font-semibold whitespace-nowrap"
     >
       {children}
       <Icon name="arrowRight" className="size-4" />
@@ -88,11 +87,11 @@ export function DashboardPage() {
   const { events, schedule, announcements, albums, pages, messages, visits, now } =
     useLoaderData<typeof loader>();
 
-  /** Not yet over and not archived; drafts included so staff see what still needs publishing. */
   const upcomingEvents =
     events
       ?.filter((e) => e.status !== 'archived' && !isPastEvent(e, now))
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)) ?? null;
+
   const upcomingPublished = upcomingEvents?.filter((e) => e.status === 'published').length ?? null;
   const upcomingDrafts = upcomingEvents?.filter((e) => e.status === 'draft').length ?? 0;
   const todayWeekday = indiaWeekday(now);
@@ -101,7 +100,8 @@ export function DashboardPage() {
   const recentMessages = messages?.slice(0, 5) ?? [];
   const newVisitCount = visits?.filter((v) => v.status === 'new').length ?? null;
   const publishedPages = pages.filter((p) => p.contentStatus === 'published').length;
-  const today = new Date().toLocaleDateString('en-IN', {
+
+  const today = new Date(now).toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -176,6 +176,7 @@ export function DashboardPage() {
             overview of the website.
           </p>
         </div>
+
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           <PlaceholderBadge className="whitespace-nowrap">Sample data</PlaceholderBadge>
           <a
@@ -223,7 +224,8 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 sm:gap-6 lg:mt-8 lg:grid-cols-[1.25fr_1fr]">
+      {/* Main dashboard panels */}
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:mt-8 xl:grid-cols-[1.25fr_1fr]">
         {/* Website content status */}
         <Panel title="Website content" action={<PanelLink to="/content">Manage</PanelLink>}>
           <div className="mb-4">
@@ -240,6 +242,7 @@ export function DashboardPage() {
               />
             </div>
           </div>
+
           <ul className="divide-sand-200 divide-y">
             {pages.map((p) => {
               const s = statusStyle[p.contentStatus];
@@ -341,7 +344,8 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[1.25fr_1fr]">
+      {/* Upcoming events and daily schedule */}
+      <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 xl:grid-cols-[1.25fr_1fr]">
         {/* Upcoming events */}
         <Panel title="Upcoming events" action={<PanelLink to="/events">All events</PanelLink>}>
           {upcomingEvents === null ? (
@@ -353,6 +357,7 @@ export function DashboardPage() {
               {upcomingEvents.slice(0, 5).map((e) => {
                 const { day, month } = indiaDayMonth(e.startsAt);
                 const s = publishStatusStyle[e.status];
+
                 return (
                   <li
                     key={e.id}
@@ -365,6 +370,7 @@ export function DashboardPage() {
                       <span className="text-xl leading-none font-bold">{day}</span>
                       <span className="text-xs font-semibold uppercase">{month}</span>
                     </div>
+
                     <div className="min-w-0 flex-1">
                       <p className="text-sand-900 truncate font-semibold">{t(e.title)}</p>
                       <p className="text-sand-600 text-sm">
@@ -373,6 +379,7 @@ export function DashboardPage() {
                         </time>
                       </p>
                     </div>
+
                     <span
                       className={cn(
                         'shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
@@ -388,7 +395,7 @@ export function DashboardPage() {
           )}
         </Panel>
 
-        {/* Daily schedule (published entries, as visitors see them) */}
+        {/* Daily schedule */}
         <Panel
           title="Daily schedule"
           action={<PanelLink to="/events?tab=schedule">Manage</PanelLink>}
@@ -401,6 +408,7 @@ export function DashboardPage() {
             <ul className="divide-sand-200 divide-y">
               {schedule.map((s) => {
                 const today = runsOn(s, todayWeekday);
+
                 return (
                   <li key={s.id} className="flex items-baseline gap-3 py-2.5">
                     <span
@@ -411,6 +419,7 @@ export function DashboardPage() {
                     >
                       {formatTimeRange(s)}
                     </span>
+
                     <div className="min-w-0 flex-1">
                       <p
                         className={cn(
