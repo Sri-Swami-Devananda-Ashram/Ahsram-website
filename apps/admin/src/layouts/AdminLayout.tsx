@@ -76,7 +76,7 @@ function BottomNav() {
               end={item.path === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium',
+                  'flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
                   isActive ? 'text-primary-700' : 'text-sand-600',
                 )
               }

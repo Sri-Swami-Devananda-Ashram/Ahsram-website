@@ -61,7 +61,7 @@ function PanelLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link
       to={to}
-      className="text-primary-700 hover:text-primary-800 inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap"
+      className="text-primary-700 hover:text-primary-800 -my-1.5 inline-flex items-center gap-1 py-1.5 text-sm font-semibold whitespace-nowrap"
     >
       {children}
       <Icon name="arrowRight" className="size-4" />
@@ -190,7 +190,7 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 sm:gap-6 lg:mt-8 lg:grid-cols-[1.25fr_1fr]">
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:mt-8 xl:grid-cols-[1.25fr_1fr]">
         {/* Website content status */}
         <Panel title="Website content" action={<PanelLink to="/content">Manage</PanelLink>}>
           <div className="mb-4">
@@ -314,7 +314,7 @@ export function DashboardPage() {
         action={<PanelLink to="/events">All events</PanelLink>}
         className="mt-4 sm:mt-6"
       >
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid gap-3 xl:grid-cols-3">
           {events.map((e) => {
             const d = new Date(e.startsAt);
             return (
