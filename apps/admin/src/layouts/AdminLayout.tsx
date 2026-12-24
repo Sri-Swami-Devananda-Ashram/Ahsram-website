@@ -68,15 +68,19 @@ function BottomNav() {
       aria-label="Admin"
       className="border-sand-200 fixed inset-x-0 bottom-0 z-30 border-t bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      {/* One equal column per section, so adding a section never breaks the bar. */}
+      <ul
+        className="mx-auto grid max-w-xl"
+        style={{ gridTemplateColumns: `repeat(${ADMIN_NAV.length}, minmax(0, 1fr))` }}
+      >
         {ADMIN_NAV.map((item) => (
-          <li key={item.path}>
+          <li key={item.path} className="min-w-0">
             <NavLink
               to={item.path}
               end={item.path === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
+'flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
                   isActive ? 'text-primary-700' : 'text-sand-600',
                 )
               }
@@ -85,13 +89,13 @@ function BottomNav() {
                 <>
                   <span
                     className={cn(
-                      'inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+                      'inline-flex h-7 w-11 max-w-full items-center justify-center rounded-full transition-colors',
                       isActive && 'bg-primary-50',
                     )}
                   >
                     <Icon name={item.icon} className="size-5" />
                   </span>
-                  {item.shortLabel}
+                  <span className="max-w-full truncate">{item.shortLabel}</span>
                 </>
               )}
             </NavLink>

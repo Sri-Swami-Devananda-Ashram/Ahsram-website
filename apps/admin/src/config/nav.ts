@@ -9,7 +9,9 @@ export const PROTOTYPE = {
 
 /**
  * Address of the public website, for "View website" links.
- * Deployed, both apps share one domain (public at /, admin at /admin), so it is "/".
+ * Deployed, the admin and the public site are separate Vercel projects on different
+ * addresses, so the admin project must set VITE_PUBLIC_SITE_URL to the public site's
+ * full address. Without it the link falls back to "/", which is the admin itself.
  * In local development the public site runs on its own dev server on the same host
  * (so it also works when previewing on a phone). VITE_PUBLIC_SITE_URL overrides both.
  */
@@ -30,14 +32,14 @@ export interface AdminNavItem {
   planned?: boolean;
 }
 
-/** Admin sections – Version 1 scope (five sections + separate login screen). */
+/** Admin sections – Version 1 scope (six sections + separate login screen). */
 export const ADMIN_NAV: AdminNavItem[] = [
   {
     path: '/',
     label: 'Dashboard Overview',
     shortLabel: 'Overview',
     icon: 'home',
-    description: 'Summary of website content, upcoming events and new messages.',
+    description: 'Summary of website content, upcoming events, new messages and visit requests.',
   },
   {
     path: '/content',
@@ -55,7 +57,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: 'calendar',
     description:
       'Add, edit and publish events and programmes, and maintain the daily programme timings.',
-    planned: true,
   },
   {
     path: '/gallery',
@@ -63,7 +64,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     shortLabel: 'Gallery',
     icon: 'image',
     description: 'Create albums, upload photographs, add captions and choose what is published.',
-    planned: true,
   },
   {
     path: '/messages',
@@ -72,5 +72,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     icon: 'inbox',
     description:
       'Post announcements shown on the website, and read and respond to messages sent through the contact form.',
+  },
+  {
+    path: '/visits',
+    label: 'Visit Requests',
+    shortLabel: 'Visits',
+    icon: 'users',
+    description:
+      'Review requests sent through the Plan a Visit form, and confirm, decline or mark them as done.',
   },
 ];

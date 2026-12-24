@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Highlighted call-to-action button in the header. */
-export const VISIT_CTA_PATH = '/plan-visit';
+export const VISIT_CTA_PATH = '/contact';
 
 /**
  * Page <title> and description for route `meta` exports.
